@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:59:51.665Z",
+  "updatedAt": "2026-11-30T18:37:58.252Z",
   "dramas": [
     {
       "id": "extraordinary-attorney-minami",
@@ -8,30 +8,13 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://image.tmdb.org/t/p/w342/xnNu56T04JDZRBIDxclpr83s7K.jpg",
+      "externalUrl": "",
       "year": "2026",
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T17:38:26.195Z",
-      "updatedAt": "2026-11-30T17:59:51.658Z",
-      "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Episode 1",
-          "url": "https://main.24playerhd.com/index_th.php?id=226c9fea946e752847cd7051&backup=0",
-          "servers": [
-            {
-              "id": "srv-mx3kp5ka-o7c63h",
-              "label": "Server 1",
-              "url": "https://main.24playerhd.com/index_th.php?id=226c9fea946e752847cd7051&backup=0",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-11-30T17:59:51.658Z"
-        }
-      ]
+      "updatedAt": "2026-11-30T18:37:58.243Z",
+      "episodes": []
     },
     {
       "id": "gto-2026",
@@ -39,6 +22,7 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://scontent.fbkk3-1.fna.fbcdn.net/v/t39.30808-6/773251788_1088165660221236_7112826320448105581_n.jpg?stp=dst-jpg_tt6&cstp=mx718x1024&ctp=s718x1024&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_eui2=AeEGN5-xpSZ6FwK9aunPh4Sr3MEKNkGONCPcwQo2QY40I8KmPYPiwPIf_fvaCvyctXq_KKi1q4kmeRfGBlUTzkRs&_nc_ohc=hIhhgfg3ABgQ7kNvwHR05Hv&_nc_oc=Ado9MhPIBYDSn7809f6MeuS5zX5GIrQCdKJqGdZ_Oep5Tivyi2NSBDBCDLxjPxhPWvk&_nc_zt=23&_nc_ht=scontent.fbkk3-1.fna&_nc_gid=wV4ql0ySHHd8Q1OVF7u6Iw&_nc_ss=7b3a8&oh=00_AQU9hiH4whIpbRYM1RBZ_UqUurRsrwEPMp6NKYw3TQxySw&oe=6B1372C6",
+      "externalUrl": "",
       "year": "2026",
       "totalEpisodes": 11,
       "notes": "J-Dorama",
@@ -240,6 +224,7 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRmlx3Eybw_2gfIwViajY-TeLiEp44xcgxOMknQQV3YAdE_1w2x8DVWhexWyPjA4s63M8Vw&s=10",
+      "externalUrl": "",
       "year": "2015",
       "totalEpisodes": 20,
       "notes": "K-Series",
@@ -594,6 +579,7 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ71p0Xv8QY3xbU3Eh3Qmua2n-ryKA74IljUXS9empf0uhLuTKDye1YYpQ&s=10",
+      "externalUrl": "",
       "year": "",
       "totalEpisodes": null,
       "notes": "Anime",
@@ -625,6 +611,7 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUkna32eV40_R0t28VYggooc3uUI6XWQIw7TTLArlvhcPeEqMVWxd3F3za&s=10",
+      "externalUrl": "",
       "year": "",
       "totalEpisodes": null,
       "notes": "J-Dorama",
@@ -741,6 +728,7 @@
       "status": "watching",
       "seriesStatus": "on_hold",
       "thumbnail": "https://a.ltrbxd.com/resized/film-poster/1/6/0/0/7/2/0/1600720-gift-2026-0-600-0-900-crop.jpg?v=a86fe48ef5",
+      "externalUrl": "",
       "year": "",
       "totalEpisodes": 10,
       "notes": "J-Dorama",
@@ -789,6 +777,7 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkIJOgdgiysjyKJ4hxluq0Q2C8SvnptFa3e2XpKTtifczXIMPYJZ1SVPPb&s=10",
+      "externalUrl": "",
       "year": "2026",
       "totalEpisodes": 8,
       "notes": "Example entry — edit or delete this and add your own dramas.",
