@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:41:32.512Z",
+  "updatedAt": "2026-11-30T17:43:33.854Z",
   "dramas": [
     {
       "id": "extraordinary-attorney-minami",
@@ -12,8 +12,26 @@
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T17:38:26.195Z",
-      "updatedAt": "2026-11-30T17:38:26.195Z",
-      "episodes": []
+      "updatedAt": "2026-11-30T17:43:33.847Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://main.24playerhd.com/index_th.php?id=226c9fea946e752847cd7051&backup=0",
+          "servers": [
+            {
+              "id": "srv-mx3k472v-q9cfpo",
+              "label": "Server 1",
+              "url": "https://main.24playerhd.com/index_th.php?id=226c9fea946e752847cd7051&backup=0",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-11-30T17:43:33.847Z"
+        }
+      ]
     },
     {
       "id": "gto-2026",
