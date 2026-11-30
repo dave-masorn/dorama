@@ -134,6 +134,39 @@
     return maxNum + 1;
   }
 
+  function makeUniqueDramaSlug(title, excludeId) {
+    const base = String(title || '')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || StorageEngine.generateId('drama');
+
+    const taken = new Set(
+      (state.data.dramas || [])
+        .filter(function (d) { return d.id !== excludeId; })
+        .map(function (d) { return d.id; })
+    );
+
+    if (!taken.has(base)) return base;
+    let i = 2;
+    while (taken.has(base + '-' + i)) i++;
+    return base + '-' + i;
+  }
+
+  function makeUniqueEpisodeId(drama, epNumber, excludeEpId) {
+    const base = String(epNumber).replace(/[^a-zA-Z0-9._-]+/g, '-') || StorageEngine.generateId('ep');
+    const taken = new Set(
+      (drama.episodes || [])
+        .filter(function (e) { return e.id !== excludeEpId; })
+        .map(function (e) { return e.id; })
+    );
+    if (!taken.has(base)) return base;
+    let i = 2;
+    while (taken.has(base + '-' + i)) i++;
+    return base + '-' + i;
+  }
+
   /**
    * Single source of truth for all state mutations.
    * Mutates live state.data directly, re-renders immediately, and pushes a snapshot
@@ -593,7 +626,7 @@
       if (!liveDrama) return;
 
       const epNumber = !isNaN(parsedNum) && quickNumInput.value !== '' ? parsedNum : getNextEpisodeNumber(liveDrama);
-      const newEpId = StorageEngine.generateId('ep');
+      const newEpId = makeUniqueEpisodeId(liveDrama, epNumber, null);
       const newEp = {
         id: newEpId,
         number: epNumber,
@@ -905,16 +938,30 @@
         closeModal();
 
         if (isEdit) {
+          const nextSlug = makeUniqueDramaSlug(title, existingDramaId);
+          const route = parseRoute();
+          const slugChanged = nextSlug !== existingDramaId;
+          let redirectHash = null;
+          if (slugChanged && route.dramaId === existingDramaId) {
+            redirectHash = route.view === 'episode'
+              ? `#/drama/${encodeURIComponent(nextSlug)}/ep/${encodeURIComponent(route.epId)}`
+              : `#/drama/${encodeURIComponent(nextSlug)}`;
+          }
+
           applyMutation(
             function () {
               const target = findDrama(existingDramaId);
               if (!target) return false;
-              Object.assign(target, payload, { updatedAt: new Date().toISOString() });
+              Object.assign(target, payload, {
+                id: nextSlug,
+                updatedAt: new Date().toISOString(),
+              });
             },
-            'Edit drama: ' + title
+            'Edit drama: ' + title,
+            redirectHash ? { navigateTo: redirectHash } : undefined
           );
         } else {
-          const newId = StorageEngine.generateId('drama');
+          const newId = makeUniqueDramaSlug(title, null);
           const newDrama = Object.assign(
             {
               id: newId,
