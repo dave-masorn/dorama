@@ -1,0 +1,1052 @@
+/**
+ * app.js — Minimalist SPA for simD2Wlink (Drama to Watch Link)
+ * Routes:
+ *   #/                        → Drama Library (thumbnails, status filter, search)
+ *   #/drama/:id               → Drama Detail & Episode List + Quick Paste Episode Link
+ *   #/drama/:id/ep/:epId      → Episode Page (embedded player if supported + raw link to open in new tab)
+ */
+
+(function () {
+  'use strict';
+
+  const appEl = document.getElementById('app');
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  const modalPanel = document.getElementById('modal-panel');
+  const toastRegion = document.getElementById('toast-region');
+  const syncDot = document.getElementById('sync-dot');
+  const syncLabel = document.getElementById('sync-label');
+  const btnRefresh = document.getElementById('btn-refresh');
+  const btnSyncSettings = document.getElementById('btn-sync-settings');
+  const btnAddDrama = document.getElementById('btn-add-drama');
+
+  const STATUS_META = {
+    watching: { label: 'Watching', badgeClass: 'status-watching' },
+    plan: { label: 'Plan to Watch', badgeClass: 'status-plan' },
+    watched: { label: 'Watched', badgeClass: 'status-watched' },
+  };
+
+  let state = {
+    data: { version: 1, updatedAt: '', dramas: [] },
+    filter: 'all',
+    search: '',
+    isSyncing: false,
+  };
+
+  // ---------- Helpers ----------
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHttpUrl(raw) {
+    const parsed = EmbedEngine.parseUrl(raw);
+    if (!parsed) return '';
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.href;
+  }
+
+  function getMonogram(title) {
+    const words = String(title || 'D').trim().split(/\s+/).filter(Boolean);
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    return String(title || 'D').trim().slice(0, 2).toUpperCase();
+  }
+
+  function showToast(message, type) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type ? ' is-' + type : '');
+    el.textContent = message;
+    toastRegion.appendChild(el);
+    setTimeout(function () {
+      el.remove();
+    }, 3400);
+  }
+
+  function updateSyncIndicator() {
+    const connected = StorageEngine.isGitHubConnected();
+    syncDot.className = 'sync-dot' + (state.isSyncing ? ' is-syncing' : connected ? ' is-connected' : '');
+    syncLabel.textContent = state.isSyncing ? 'Syncing…' : connected ? 'Synced' : 'Sync';
+  }
+
+  function parseRoute() {
+    const hash = (window.location.hash || '#/').replace(/^#/, '');
+    const parts = hash.split('/').filter(Boolean);
+    if (parts[0] === 'drama' && parts[1] && parts[2] === 'ep' && parts[3]) {
+      return { view: 'episode', dramaId: decodeURIComponent(parts[1]), epId: decodeURIComponent(parts[3]) };
+    }
+    if (parts[0] === 'drama' && parts[1]) {
+      return { view: 'drama', dramaId: decodeURIComponent(parts[1]) };
+    }
+    return { view: 'library' };
+  }
+
+  function navigate(hash) {
+    if (window.location.hash === hash) {
+      render();
+    } else {
+      window.location.hash = hash;
+    }
+  }
+
+  function findDrama(id) {
+    return state.data.dramas.find(function (d) { return d.id === id; }) || null;
+  }
+
+  function sortEpisodes(episodes) {
+    return episodes.slice().sort(function (a, b) {
+      return (Number(a.number) || 0) - (Number(b.number) || 0);
+    });
+  }
+
+  function getNextEpisodeNumber(drama) {
+    if (!drama.episodes || drama.episodes.length === 0) return 1;
+    const maxNum = drama.episodes.reduce(function (max, ep) {
+      const n = Number(ep.number) || 0;
+      return n > max ? n : max;
+    }, 0);
+    return maxNum + 1;
+  }
+
+  async function persistChange(commitMessage) {
+    state.isSyncing = true;
+    updateSyncIndicator();
+    try {
+      const res = await StorageEngine.saveData(state.data, commitMessage);
+      state.data = res.data;
+      if (res.synced) {
+        showToast('Saved & synced to GitHub', 'success');
+      } else {
+        showToast('Saved locally (connect Sync for TV)', 'success');
+      }
+    } catch (err) {
+      showToast('Saved locally — GitHub sync failed: ' + err.message, 'error');
+    } finally {
+      state.isSyncing = false;
+      updateSyncIndicator();
+    }
+  }
+
+  // ---------- Modal Helpers ----------
+
+  function openModal(html, onReady) {
+    modalPanel.innerHTML = html;
+    modalBackdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (typeof onReady === 'function') onReady(modalPanel);
+    const firstInput = modalPanel.querySelector('input, select, textarea, button');
+    if (firstInput) firstInput.focus();
+  }
+
+  function closeModal() {
+    modalBackdrop.hidden = true;
+    modalPanel.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  modalBackdrop.addEventListener('click', function (e) {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modalBackdrop.hidden) {
+      closeModal();
+    }
+  });
+
+  // ---------- Render: Library View ----------
+
+  function renderPosterMarkup(drama, includeBadge) {
+    const safeThumb = safeHttpUrl(drama.thumbnail);
+    const statusInfo = STATUS_META[drama.status] || STATUS_META.watching;
+    const badgeHtml = includeBadge
+      ? `<span class="status-badge poster-status ${statusInfo.badgeClass}">${escapeHtml(statusInfo.label)}</span>`
+      : '';
+
+    if (safeThumb) {
+      return `
+        <img
+          src="${escapeHtml(safeThumb)}"
+          alt="${escapeHtml(drama.title)}"
+          class="poster-img"
+          loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="poster-fallback" style="display:none;">
+          <span class="poster-monogram">${escapeHtml(getMonogram(drama.title))}</span>
+          <span class="poster-fallback-title">${escapeHtml(drama.title)}</span>
+        </div>
+        ${badgeHtml}
+      `;
+    }
+
+    return `
+      <div class="poster-fallback">
+        <span class="poster-monogram">${escapeHtml(getMonogram(drama.title))}</span>
+        <span class="poster-fallback-title">${escapeHtml(drama.title)}</span>
+      </div>
+      ${badgeHtml}
+    `;
+  }
+
+  function renderLibrary() {
+    const dramas = state.data.dramas || [];
+    const counts = {
+      all: dramas.length,
+      watching: dramas.filter(function (d) { return d.status === 'watching'; }).length,
+      plan: dramas.filter(function (d) { return d.status === 'plan'; }).length,
+      watched: dramas.filter(function (d) { return d.status === 'watched'; }).length,
+    };
+
+    const q = state.search.trim().toLowerCase();
+    const filtered = dramas.filter(function (d) {
+      if (state.filter !== 'all' && d.status !== state.filter) return false;
+      if (q && !d.title.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const tabs = [
+      { key: 'all', label: 'All' },
+      { key: 'watching', label: 'Watching' },
+      { key: 'plan', label: 'Plan to Watch' },
+      { key: 'watched', label: 'Watched' },
+    ];
+
+    const tabsHtml = tabs
+      .map(function (t) {
+        const active = state.filter === t.key ? ' is-active' : '';
+        return `<button type="button" class="tab-btn${active}" data-filter="${t.key}">${t.label} <span class="tab-count">${counts[t.key]}</span></button>`;
+      })
+      .join('');
+
+    let gridHtml = '';
+    if (filtered.length === 0) {
+      const emptyMsg = dramas.length === 0
+        ? 'Add your first drama so you never lose an episode link when switching to your Smart TV.'
+        : 'No dramas match your current filter or search.';
+      gridHtml = `
+        <div class="empty-state">
+          <h2>${dramas.length === 0 ? 'Your watchlist is empty' : 'Nothing here'}</h2>
+          <p>${emptyMsg}</p>
+          ${dramas.length === 0 ? '<button type="button" class="btn btn-primary" id="empty-add-btn">Add First Drama</button>' : ''}
+        </div>
+      `;
+    } else {
+      gridHtml = '<div class="drama-grid">' + filtered.map(function (d) {
+        const epCount = (d.episodes || []).length;
+        const watchedCount = (d.episodes || []).filter(function (e) { return e.watched; }).length;
+        const progressText = d.totalEpisodes
+          ? `${epCount}/${d.totalEpisodes} ep`
+          : `${epCount} ${epCount === 1 ? 'link' : 'links'}`;
+        const watchedText = watchedCount > 0 ? `${watchedCount} done` : (d.year || '');
+
+        return `
+          <a href="#/drama/${encodeURIComponent(d.id)}" class="drama-card">
+            <div class="poster-frame">
+              ${renderPosterMarkup(d, true)}
+            </div>
+            <div class="drama-card-body">
+              <div class="drama-card-title">${escapeHtml(d.title)}</div>
+              <div class="drama-card-meta">
+                <span>${escapeHtml(progressText)}</span>
+                <span>${escapeHtml(watchedText)}</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('') + '</div>';
+    }
+
+    appEl.innerHTML = `
+      <section class="library-toolbar" aria-label="Filter watchlist">
+        <div class="filter-tabs" role="tablist">${tabsHtml}</div>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input
+            type="search"
+            id="library-search"
+            class="search-input"
+            placeholder="Filter dramas…"
+            value="${escapeHtml(state.search)}"
+            aria-label="Filter dramas"
+          />
+        </div>
+      </section>
+      ${gridHtml}
+    `;
+
+    appEl.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.filter = btn.getAttribute('data-filter');
+        renderLibrary();
+      });
+    });
+
+    const searchInput = document.getElementById('library-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        state.search = searchInput.value;
+        renderLibrary();
+        const freshInput = document.getElementById('library-search');
+        if (freshInput) {
+          freshInput.focus();
+          freshInput.setSelectionRange(freshInput.value.length, freshInput.value.length);
+        }
+      });
+    }
+
+    const emptyAddBtn = document.getElementById('empty-add-btn');
+    if (emptyAddBtn) {
+      emptyAddBtn.addEventListener('click', function () {
+        openDramaModal(null);
+      });
+    }
+  }
+
+  // ---------- Render: Drama Detail View ----------
+
+  function renderDramaDetail(dramaId) {
+    const drama = findDrama(dramaId);
+    if (!drama) {
+      appEl.innerHTML = `
+        <div class="empty-state">
+          <h2>Drama not found</h2>
+          <p>This drama may have been deleted or the link is outdated.</p>
+          <a href="#/" class="btn btn-secondary">Back to Watchlist</a>
+        </div>
+      `;
+      return;
+    }
+
+    const episodes = sortEpisodes(drama.episodes || []);
+    const nextEpNum = getNextEpisodeNumber(drama);
+
+    const episodesHtml = episodes.length === 0
+      ? `
+        <div class="empty-state">
+          <h2>No episode links yet</h2>
+          <p>Paste a Google Drive, Bilibili, YouTube, or any episode URL above to add your first episode.</p>
+        </div>
+      `
+      : '<div class="episode-list">' + episodes.map(function (ep) {
+          const info = EmbedEngine.resolveEmbed(ep.url);
+          const providerClass = info.embeddable ? 'provider-embed' : 'provider-external';
+          const providerText = info.embeddable ? `${info.provider} · Embed` : `${info.provider} · Link`;
+
+          return `
+            <div class="episode-row${ep.watched ? ' is-watched' : ''}">
+              <a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(ep.id)}" class="episode-link-main">
+                <span class="ep-num-pill">EP ${escapeHtml(ep.number)}</span>
+                <div class="ep-text">
+                  <span class="ep-title">${escapeHtml(ep.title)}</span>
+                  <div class="ep-sub">
+                    <span class="provider-pill ${providerClass}">${escapeHtml(providerText)}</span>
+                    ${ep.note ? `<span>${escapeHtml(ep.note)}</span>` : ''}
+                  </div>
+                </div>
+              </a>
+              <div class="episode-row-actions">
+                <button
+                  type="button"
+                  class="icon-btn${ep.watched ? ' is-active' : ''}"
+                  data-action="toggle-watched"
+                  data-ep-id="${escapeHtml(ep.id)}"
+                  title="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
+                  aria-label="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  data-action="edit-ep"
+                  data-ep-id="${escapeHtml(ep.id)}"
+                  title="Edit episode"
+                  aria-label="Edit episode"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn is-danger"
+                  data-action="delete-ep"
+                  data-ep-id="${escapeHtml(ep.id)}"
+                  title="Delete episode"
+                  aria-label="Delete episode"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+    appEl.innerHTML = `
+      <div class="back-bar">
+        <a href="#/" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>All Dramas</span>
+        </a>
+      </div>
+
+      <section class="drama-hero">
+        <div class="drama-hero-poster">
+          ${renderPosterMarkup(drama, false)}
+        </div>
+        <div class="drama-hero-info">
+          <h1 class="drama-hero-title">${escapeHtml(drama.title)}</h1>
+          <div class="drama-hero-meta">
+            ${drama.year ? `<span>${escapeHtml(drama.year)}</span>` : ''}
+            <span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>
+          </div>
+          ${drama.notes ? `<p class="drama-notes">${escapeHtml(drama.notes)}</p>` : ''}
+          <div class="drama-hero-actions">
+            <select id="drama-status-select" class="status-select" aria-label="Watch status">
+              <option value="watching"${drama.status === 'watching' ? ' selected' : ''}>Watching</option>
+              <option value="plan"${drama.status === 'plan' ? ' selected' : ''}>Plan to Watch</option>
+              <option value="watched"${drama.status === 'watched' ? ' selected' : ''}>Watched</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-drama">Edit Details</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-delete-drama">Delete</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="quick-add-box" aria-label="Quick add episode link">
+        <div class="quick-add-title">
+          <span>Quick Add Episode Link</span>
+          <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, or any URL</span>
+        </div>
+        <form id="quick-add-form" class="quick-add-form">
+          <input
+            type="number"
+            id="quick-ep-num"
+            class="input"
+            value="${nextEpNum}"
+            min="0"
+            step="any"
+            placeholder="Ep #"
+            aria-label="Episode number"
+            required
+          />
+          <input
+            type="url"
+            id="quick-ep-url"
+            class="input"
+            placeholder="https://drive.google.com/file/d/..."
+            aria-label="Episode link URL"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Add Episode</button>
+        </form>
+      </section>
+
+      <section aria-label="Episodes">
+        <div class="episodes-header">
+          <h2>Episodes (${episodes.length})</h2>
+        </div>
+        ${episodesHtml}
+      </section>
+    `;
+
+    // Status change
+    const statusSelect = document.getElementById('drama-status-select');
+    statusSelect.addEventListener('change', async function () {
+      drama.status = statusSelect.value;
+      drama.updatedAt = new Date().toISOString();
+      await persistChange('Update status for ' + drama.title);
+    });
+
+    // Edit & Delete Drama
+    document.getElementById('btn-edit-drama').addEventListener('click', function () {
+      openDramaModal(drama);
+    });
+
+    document.getElementById('btn-delete-drama').addEventListener('click', async function () {
+      if (!window.confirm('Delete "' + drama.title + '" and all its episode links?')) return;
+      state.data.dramas = state.data.dramas.filter(function (d) { return d.id !== drama.id; });
+      await persistChange('Delete drama: ' + drama.title);
+      navigate('#/');
+    });
+
+    // Live embed detection hint on quick paste
+    const quickUrlInput = document.getElementById('quick-ep-url');
+    const quickHint = document.getElementById('quick-embed-hint');
+    quickUrlInput.addEventListener('input', function () {
+      const val = quickUrlInput.value.trim();
+      if (!val) {
+        quickHint.textContent = 'Paste Google Drive, Bilibili, YouTube, or any URL';
+        quickHint.style.color = 'var(--color-ink-subtle)';
+        return;
+      }
+      const info = EmbedEngine.resolveEmbed(val);
+      if (info.embeddable) {
+        quickHint.textContent = `Detected: ${info.provider} (will embed player)`;
+        quickHint.style.color = 'var(--color-embed)';
+      } else {
+        quickHint.textContent = `Detected: ${info.provider} (raw link page)`;
+        quickHint.style.color = 'var(--color-ink-muted)';
+      }
+    });
+
+    // Quick add episode submit
+    document.getElementById('quick-add-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const numVal = Number(document.getElementById('quick-ep-num').value);
+      const rawUrl = quickUrlInput.value.trim();
+      if (!rawUrl) return;
+
+      const newEp = {
+        id: StorageEngine.generateId('ep'),
+        number: isNaN(numVal) ? nextEpNum : numVal,
+        title: 'Episode ' + (isNaN(numVal) ? nextEpNum : numVal),
+        url: rawUrl,
+        note: '',
+        watched: false,
+        addedAt: new Date().toISOString(),
+      };
+
+      drama.episodes = drama.episodes || [];
+      drama.episodes.push(newEp);
+      drama.updatedAt = new Date().toISOString();
+      renderDramaDetail(drama.id);
+      await persistChange(`Add ${drama.title} Ep ${newEp.number}`);
+    });
+
+    // Episode row action buttons
+    appEl.querySelectorAll('[data-action]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const action = btn.getAttribute('data-action');
+        const epId = btn.getAttribute('data-ep-id');
+        const ep = (drama.episodes || []).find(function (item) { return item.id === epId; });
+        if (!ep) return;
+
+        if (action === 'toggle-watched') {
+          ep.watched = !ep.watched;
+          drama.updatedAt = new Date().toISOString();
+          renderDramaDetail(drama.id);
+          await persistChange(`Mark ${drama.title} Ep ${ep.number} ${ep.watched ? 'watched' : 'unwatched'}`);
+        } else if (action === 'edit-ep') {
+          openEpisodeModal(drama, ep);
+        } else if (action === 'delete-ep') {
+          if (!window.confirm('Remove "' + ep.title + '"?')) return;
+          drama.episodes = drama.episodes.filter(function (item) { return item.id !== ep.id; });
+          drama.updatedAt = new Date().toISOString();
+          renderDramaDetail(drama.id);
+          await persistChange(`Remove ${drama.title} Ep ${ep.number}`);
+        }
+      });
+    });
+  }
+
+  // ---------- Render: Episode Page (Player + Raw Link) ----------
+
+  function renderEpisodePage(dramaId, epId) {
+    const drama = findDrama(dramaId);
+    if (!drama) {
+      renderDramaDetail(dramaId);
+      return;
+    }
+
+    const episodes = sortEpisodes(drama.episodes || []);
+    const epIndex = episodes.findIndex(function (e) { return e.id === epId; });
+    if (epIndex === -1) {
+      appEl.innerHTML = `
+        <div class="empty-state">
+          <h2>Episode not found</h2>
+          <p>This episode link may have been removed.</p>
+          <a href="#/drama/${encodeURIComponent(drama.id)}" class="btn btn-secondary">Back to ${escapeHtml(drama.title)}</a>
+        </div>
+      `;
+      return;
+    }
+
+    const ep = episodes[epIndex];
+    const prevEp = epIndex > 0 ? episodes[epIndex - 1] : null;
+    const nextEp = epIndex < episodes.length - 1 ? episodes[epIndex + 1] : null;
+    const embed = EmbedEngine.resolveEmbed(ep.url);
+    const safeRawUrl = safeHttpUrl(embed.rawUrl || ep.url);
+    const safeEmbedUrl = embed.embedUrl ? safeHttpUrl(embed.embedUrl) : '';
+
+    let playerHtml = '';
+    if (embed.embeddable && safeEmbedUrl) {
+      const mediaEl = embed.embedType === 'video'
+        ? `<video controls playsinline preload="metadata" src="${escapeHtml(safeEmbedUrl)}"></video>`
+        : `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${escapeHtml(drama.title + ' - ' + ep.title)}"></iframe>`;
+
+      playerHtml = `
+        <section class="player-shell" aria-label="Embedded media player">
+          <div class="player-aspect">
+            ${mediaEl}
+          </div>
+          <div class="player-hint">
+            <span>${escapeHtml(embed.note || ('Playing embedded ' + embed.provider + ' source'))}</span>
+            ${safeRawUrl ? `<a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); font-weight: 600;">Not loading? Open directly ↗</a>` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    appEl.innerHTML = `
+      <div class="back-bar">
+        <a href="#/drama/${encodeURIComponent(drama.id)}" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>${escapeHtml(drama.title)}</span>
+        </a>
+
+        <div class="ep-page-nav">
+          ${prevEp ? `<a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(prevEp.id)}" class="btn btn-secondary btn-sm">← Ep ${escapeHtml(prevEp.number)}</a>` : ''}
+          ${nextEp ? `<a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(nextEp.id)}" class="btn btn-secondary btn-sm">Ep ${escapeHtml(nextEp.number)} →</a>` : ''}
+        </div>
+      </div>
+
+      <div class="ep-page-head">
+        <div class="ep-page-titles">
+          <div class="ep-page-drama">${escapeHtml(drama.title)}</div>
+          <h1 class="ep-page-heading">${escapeHtml(ep.title)}</h1>
+        </div>
+        <div class="ep-page-nav">
+          <button type="button" id="btn-ep-watched" class="btn ${ep.watched ? 'btn-primary' : 'btn-secondary'} btn-sm">
+            ${ep.watched ? '✓ Watched' : 'Mark Watched'}
+          </button>
+          <button type="button" id="btn-ep-edit" class="btn btn-ghost btn-sm">Edit</button>
+        </div>
+      </div>
+
+      ${playerHtml}
+
+      <section class="raw-link-card" aria-label="Episode source link">
+        <div class="raw-link-head">
+          <span class="raw-link-label">Raw Episode Link (${escapeHtml(embed.provider)})</span>
+          <span class="provider-pill ${embed.embeddable ? 'provider-embed' : 'provider-external'}">
+            ${embed.embeddable ? 'Embedded Player Available' : 'External Link'}
+          </span>
+        </div>
+
+        ${safeRawUrl
+          ? `<a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" class="raw-url-box">${escapeHtml(safeRawUrl)}</a>`
+          : `<div class="raw-url-box">${escapeHtml(ep.url || 'Invalid URL')}</div>`
+        }
+
+        ${ep.note ? `<p class="ep-note-banner">${escapeHtml(ep.note)}</p>` : ''}
+        ${!embed.embeddable && embed.note ? `<p class="ep-note-banner">${escapeHtml(embed.note)}</p>` : ''}
+
+        <div class="raw-link-actions">
+          ${safeRawUrl ? `
+            <a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+              <span>Open in New Tab</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          ` : ''}
+          <button type="button" id="btn-copy-url" class="btn btn-secondary btn-lg">Copy URL</button>
+        </div>
+      </section>
+    `;
+
+    document.getElementById('btn-ep-watched').addEventListener('click', async function () {
+      ep.watched = !ep.watched;
+      drama.updatedAt = new Date().toISOString();
+      renderEpisodePage(drama.id, ep.id);
+      await persistChange(`Mark ${drama.title} Ep ${ep.number} ${ep.watched ? 'watched' : 'unwatched'}`);
+    });
+
+    document.getElementById('btn-ep-edit').addEventListener('click', function () {
+      openEpisodeModal(drama, ep, true);
+    });
+
+    document.getElementById('btn-copy-url').addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(safeRawUrl || ep.url);
+        showToast('URL copied to clipboard', 'success');
+      } catch {
+        showToast('Could not copy automatically — select the URL above', 'error');
+      }
+    });
+  }
+
+  // ---------- Modals: Add / Edit Drama ----------
+
+  function openDramaModal(existingDrama) {
+    const isEdit = Boolean(existingDrama);
+    const d = existingDrama || {
+      title: '',
+      status: 'watching',
+      thumbnail: '',
+      year: '',
+      totalEpisodes: '',
+      notes: '',
+    };
+
+    const html = `
+      <div class="modal-header">
+        <h2 id="modal-title">${isEdit ? 'Edit Drama' : 'Add Drama'}</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="drama-form" class="form-stack">
+        <div class="field">
+          <label for="f-title">Title *</label>
+          <input type="text" id="f-title" class="input" required value="${escapeHtml(d.title)}" placeholder="e.g. Moving, Lovely Runner..." />
+        </div>
+
+        <div class="field">
+          <label for="f-thumb">Thumbnail / Poster URL (optional)</label>
+          <div class="thumb-preview-row">
+            <div class="thumb-preview-box" id="f-thumb-preview">No img</div>
+            <input type="url" id="f-thumb" class="input" value="${escapeHtml(d.thumbnail)}" placeholder="https://image.tmdb.org/..." />
+          </div>
+          <p class="field-hint">Paste any direct poster image URL. Leave blank for a clean monogram card.</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status" class="select">
+              <option value="watching"${d.status === 'watching' ? ' selected' : ''}>Watching</option>
+              <option value="plan"${d.status === 'plan' ? ' selected' : ''}>Plan to Watch</option>
+              <option value="watched"${d.status === 'watched' ? ' selected' : ''}>Watched</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-total">Total Episodes (optional)</label>
+            <input type="number" id="f-total" class="input" min="1" value="${d.totalEpisodes || ''}" placeholder="16" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-year">Year (optional)</label>
+            <input type="text" id="f-year" class="input" value="${escapeHtml(d.year)}" placeholder="2026" />
+          </div>
+          <div class="field">
+            <label for="f-notes">Short Note (optional)</label>
+            <input type="text" id="f-notes" class="input" value="${escapeHtml(d.notes)}" placeholder="Subbed, K-drama..." />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">${isEdit ? 'Save Changes' : 'Add Drama'}</button>
+        </div>
+      </form>
+    `;
+
+    openModal(html, function () {
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+      const thumbInput = document.getElementById('f-thumb');
+      const previewBox = document.getElementById('f-thumb-preview');
+
+      function updatePreview() {
+        const url = safeHttpUrl(thumbInput.value);
+        if (url) {
+          previewBox.innerHTML = `<img src="${escapeHtml(url)}" alt="Preview" onerror="this.parentElement.textContent='Error'" />`;
+        } else {
+          previewBox.textContent = 'No img';
+        }
+      }
+      updatePreview();
+      thumbInput.addEventListener('input', updatePreview);
+
+      document.getElementById('drama-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const title = document.getElementById('f-title').value.trim();
+        if (!title) return;
+
+        const payload = {
+          title: title,
+          thumbnail: document.getElementById('f-thumb').value.trim(),
+          status: document.getElementById('f-status').value,
+          totalEpisodes: document.getElementById('f-total').value ? Number(document.getElementById('f-total').value) : null,
+          year: document.getElementById('f-year').value.trim(),
+          notes: document.getElementById('f-notes').value.trim(),
+        };
+
+        if (isEdit) {
+          Object.assign(existingDrama, payload, { updatedAt: new Date().toISOString() });
+          closeModal();
+          render();
+          await persistChange('Edit drama: ' + title);
+        } else {
+          const newDrama = Object.assign(
+            {
+              id: StorageEngine.generateId('drama'),
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              episodes: [],
+            },
+            payload
+          );
+          state.data.dramas.unshift(newDrama);
+          closeModal();
+          navigate('#/drama/' + encodeURIComponent(newDrama.id));
+          await persistChange('Add drama: ' + title);
+        }
+      });
+    });
+  }
+
+  // ---------- Modals: Edit Episode ----------
+
+  function openEpisodeModal(drama, ep, stayOnEpisodePage) {
+    const html = `
+      <div class="modal-header">
+        <h2 id="modal-title">Edit Episode</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="ep-form" class="form-stack">
+        <div class="field-row">
+          <div class="field">
+            <label for="ep-num">Episode Number *</label>
+            <input type="number" id="ep-num" class="input" step="any" min="0" required value="${escapeHtml(ep.number)}" />
+          </div>
+          <div class="field">
+            <label for="ep-title">Label *</label>
+            <input type="text" id="ep-title" class="input" required value="${escapeHtml(ep.title)}" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ep-url">Episode Link (URL) *</label>
+          <input type="url" id="ep-url" class="input" required value="${escapeHtml(ep.url)}" placeholder="https://drive.google.com/file/d/..." />
+        </div>
+
+        <div class="field">
+          <label for="ep-note">Note (optional)</label>
+          <input type="text" id="ep-note" class="input" value="${escapeHtml(ep.note)}" placeholder="e.g. 1080p Eng Sub, Mirror 2" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Episode</button>
+        </div>
+      </form>
+    `;
+
+    openModal(html, function () {
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+      document.getElementById('ep-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        ep.number = Number(document.getElementById('ep-num').value);
+        ep.title = document.getElementById('ep-title').value.trim() || ('Episode ' + ep.number);
+        ep.url = document.getElementById('ep-url').value.trim();
+        ep.note = document.getElementById('ep-note').value.trim();
+        drama.updatedAt = new Date().toISOString();
+
+        closeModal();
+        if (stayOnEpisodePage) {
+          renderEpisodePage(drama.id, ep.id);
+        } else {
+          renderDramaDetail(drama.id);
+        }
+        await persistChange(`Edit ${drama.title} Ep ${ep.number}`);
+      });
+    });
+  }
+
+  // ---------- Modals: GitHub Sync & Backup ----------
+
+  function openSyncModal() {
+    const cfg = StorageEngine.getConfig();
+    const connected = StorageEngine.isGitHubConnected(cfg);
+
+    const html = `
+      <div class="modal-header">
+        <h2 id="modal-title">GitHub Sync</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="sync-form" class="form-stack">
+        <p class="field-hint" style="color: var(--color-ink-muted); font-size: 13px;">
+          Connect your phone or laptop so new dramas and episode links commit straight to <code>data/dramas.json</code>. Your Smart TV reads the site publicly — no token needed on the TV.
+        </p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="gh-owner">GitHub Username</label>
+            <input type="text" id="gh-owner" class="input" required value="${escapeHtml(cfg.owner)}" placeholder="your-username" />
+          </div>
+          <div class="field">
+            <label for="gh-repo">Repository Name</label>
+            <input type="text" id="gh-repo" class="input" required value="${escapeHtml(cfg.repo)}" placeholder="simD2Wlink" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="gh-branch">Branch</label>
+            <input type="text" id="gh-branch" class="input" required value="${escapeHtml(cfg.branch)}" placeholder="main" />
+          </div>
+          <div class="field">
+            <label for="gh-token">Personal Access Token</label>
+            <input type="password" id="gh-token" class="input" required value="${escapeHtml(cfg.token)}" placeholder="github_pat_..." autocomplete="off" />
+          </div>
+        </div>
+
+        <p class="field-hint">
+          Create a Fine-Grained Token on GitHub scoped only to this repo with <strong>Contents: Read and write</strong>. Stored only in this browser's localStorage.
+        </p>
+
+        <div id="sync-status-msg" class="field-hint" style="min-height: 18px;"></div>
+
+        <div class="modal-footer" style="margin-top: 8px;">
+          ${connected ? '<button type="button" class="btn btn-danger btn-sm" id="btn-gh-disconnect" style="margin-right: auto;">Disconnect</button>' : ''}
+          <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-gh-save">Save &amp; Test</button>
+        </div>
+
+        <div class="divider-row">
+          <span class="field-hint">Manual Backup</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">Export JSON</button>
+            <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+              Import JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </form>
+    `;
+
+    openModal(html, function () {
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+      const statusMsg = document.getElementById('sync-status-msg');
+
+      const disconnectBtn = document.getElementById('btn-gh-disconnect');
+      if (disconnectBtn) {
+        disconnectBtn.addEventListener('click', function () {
+          StorageEngine.clearConfig();
+          updateSyncIndicator();
+          closeModal();
+          showToast('Disconnected GitHub sync on this device');
+        });
+      }
+
+      document.getElementById('sync-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const nextCfg = {
+          owner: document.getElementById('gh-owner').value.trim(),
+          repo: document.getElementById('gh-repo').value.trim(),
+          branch: document.getElementById('gh-branch').value.trim() || 'main',
+          token: document.getElementById('gh-token').value.trim(),
+        };
+
+        const saveBtn = document.getElementById('btn-gh-save');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Testing…';
+        statusMsg.textContent = '';
+
+        try {
+          const info = await StorageEngine.testConnection(nextCfg);
+          StorageEngine.saveConfig(nextCfg);
+          updateSyncIndicator();
+
+          // Pull latest from GitHub right away
+          const loaded = await StorageEngine.loadData({ forceRemote: true });
+          state.data = loaded.data;
+          closeModal();
+          render();
+          showToast('Connected to ' + info.fullName, 'success');
+        } catch (err) {
+          statusMsg.style.color = 'var(--color-danger)';
+          statusMsg.textContent = 'Connection failed: ' + err.message;
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save & Test';
+        }
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(state.data, null, 2) + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'dramas.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported dramas.json', 'success');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state.data = StorageEngine.normalizeData(parsed);
+            closeModal();
+            render();
+            await persistChange('Import dramas.json');
+          } catch {
+            showToast('Invalid JSON file', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+    });
+  }
+
+  // ---------- Router & Init ----------
+
+  function render() {
+    const route = parseRoute();
+    if (route.view === 'episode') {
+      renderEpisodePage(route.dramaId, route.epId);
+    } else if (route.view === 'drama') {
+      renderDramaDetail(route.dramaId);
+    } else {
+      renderLibrary();
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  btnAddDrama.addEventListener('click', function () {
+    openDramaModal(null);
+  });
+
+  btnSyncSettings.addEventListener('click', function () {
+    openSyncModal();
+  });
+
+  btnRefresh.addEventListener('click', async function () {
+    btnRefresh.disabled = true;
+    try {
+      const loaded = await StorageEngine.loadData({ forceRemote: true });
+      state.data = loaded.data;
+      render();
+      showToast('Refreshed latest watchlist', 'success');
+    } catch (err) {
+      showToast('Refresh failed: ' + err.message, 'error');
+    } finally {
+      btnRefresh.disabled = false;
+    }
+  });
+
+  window.addEventListener('hashchange', render);
+
+  async function init() {
+    updateSyncIndicator();
+    try {
+      const loaded = await StorageEngine.loadData();
+      state.data = loaded.data;
+      if (loaded.error) {
+        showToast('Offline/local mode: ' + loaded.error, 'error');
+      }
+    } catch (err) {
+      showToast('Loaded empty list: ' + err.message, 'error');
+    }
+    render();
+  }
+
+  init();
+})();

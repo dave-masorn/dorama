@@ -1,0 +1,72 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
+/* Dark Cinema Minimalist — Locked Design Tokens */
+
+:root {
+  /* Surfaces */
+  --color-bg: #0a0b0e;
+  --color-surface: #13151b;
+  --color-surface-hover: #1b1e26;
+  --color-surface-elevated: #1c1f28;
+  --color-overlay: rgba(6, 7, 10, 0.82);
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-border-accent: rgba(232, 168, 56, 0.45);
+
+  /* Text */
+  --color-ink: #f4f2ed;
+  --color-ink-muted: #9a9ea8;
+  --color-ink-subtle: #696d78;
+  --color-ink-inverse: #0a0b0e;
+
+  /* Brand & Semantic Accents */
+  --color-accent: #e8a838;
+  --color-accent-hover: #f2b94e;
+  --color-accent-soft: rgba(232, 168, 56, 0.14);
+
+  --color-watched: #4ade80;
+  --color-watched-soft: rgba(74, 222, 128, 0.13);
+
+  --color-plan: #94a3b8;
+  --color-plan-soft: rgba(148, 163, 184, 0.14);
+
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --color-embed: #60a5fa;
+  --color-embed-soft: rgba(96, 165, 250, 0.14);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing Scale (4pt base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Shadows & Motion */
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+
+  /* Layout */
+  --max-width: 1180px;
+  --header-height: 64px;
+}
