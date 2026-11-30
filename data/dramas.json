@@ -1,20 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:48:18.033Z",
+  "updatedAt": "2026-11-30T16:49:53.411Z",
   "dramas": [
-    {
-      "id": "extraordinary-attorney-minami",
-      "title": "Extraordinary Attorney Minami",
-      "status": "watching",
-      "seriesStatus": "auto",
-      "thumbnail": "https://image.tmdb.org/t/p/w342/xnNu56T04JDZRBIDxclpr83s7K.jpg",
-      "year": "",
-      "totalEpisodes": null,
-      "notes": "",
-      "createdAt": "2026-11-30T16:47:21.757Z",
-      "updatedAt": "2026-11-30T16:48:18.030Z",
-      "episodes": []
-    },
     {
       "id": "analog-nurse",
       "title": "Analog Nurse",
