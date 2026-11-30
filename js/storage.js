@@ -128,6 +128,7 @@
           id: String(d.id || generateId('drama')),
           title: String(d.title || 'Untitled Drama'),
           status: ['watching', 'watched', 'plan'].includes(d.status) ? d.status : 'watching',
+          seriesStatus: ['auto', 'on_hold', 'abandoned', 'discontinued', 'completed'].includes(d.seriesStatus) ? d.seriesStatus : 'auto',
           thumbnail: String(d.thumbnail || ''),
           year: String(d.year || ''),
           totalEpisodes: d.totalEpisodes ? Number(d.totalEpisodes) : null,

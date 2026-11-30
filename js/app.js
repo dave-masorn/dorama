@@ -126,8 +126,28 @@
   }
 
   function isSeriesComplete(drama) {
-    if (!drama || !drama.totalEpisodes || drama.totalEpisodes <= 0) return false;
+    if (!drama) return false;
+    if (drama.seriesStatus === 'completed') return true;
+    if (drama.seriesStatus && drama.seriesStatus !== 'auto') return false;
+    if (!drama.totalEpisodes || drama.totalEpisodes <= 0) return false;
     return (drama.episodes || []).length >= Number(drama.totalEpisodes);
+  }
+
+  function getSeriesStatusInfo(drama) {
+    const mode = (drama && drama.seriesStatus) || 'auto';
+    if (mode === 'abandoned') {
+      return { key: 'abandoned', label: 'Abandoned', posterClass: 'poster-stopped', inlineClass: 'stopped-pill-inline' };
+    }
+    if (mode === 'discontinued') {
+      return { key: 'discontinued', label: 'Discontinued', posterClass: 'poster-stopped', inlineClass: 'stopped-pill-inline' };
+    }
+    if (mode === 'on_hold') {
+      return { key: 'on_hold', label: 'On Hold', posterClass: 'poster-hold', inlineClass: 'hold-pill-inline' };
+    }
+    if (isSeriesComplete(drama)) {
+      return { key: 'completed', label: '✓ Complete', posterClass: 'poster-complete', inlineClass: 'complete-pill-inline' };
+    }
+    return { key: 'ongoing', label: 'On Going', posterClass: 'poster-ongoing', inlineClass: 'ongoing-pill-inline' };
   }
 
   function getNextEpisodeNumber(drama) {
@@ -261,12 +281,12 @@
   function renderPosterMarkup(drama, includeBadge) {
     const safeThumb = safeHttpUrl(drama.thumbnail);
     const statusInfo = STATUS_META[drama.status] || STATUS_META.watching;
-    const completed = isSeriesComplete(drama);
+    const seriesInfo = getSeriesStatusInfo(drama);
     const badgeHtml = includeBadge
       ? `<span class="status-badge poster-status ${statusInfo.badgeClass}">${escapeHtml(statusInfo.label)}</span>`
       : '';
-    const completeHtml = includeBadge && completed
-      ? `<span class="status-badge poster-complete" title="All ${escapeHtml(drama.totalEpisodes)} episodes added">✓ Complete</span>`
+    const seriesHtml = includeBadge
+      ? `<span class="status-badge ${seriesInfo.posterClass}">${escapeHtml(seriesInfo.label)}</span>`
       : '';
 
     if (safeThumb) {
@@ -283,7 +303,7 @@
           <span class="poster-fallback-title">${escapeHtml(drama.title)}</span>
         </div>
         ${badgeHtml}
-        ${completeHtml}
+        ${seriesHtml}
       `;
     }
 
@@ -293,7 +313,7 @@
         <span class="poster-fallback-title">${escapeHtml(drama.title)}</span>
       </div>
       ${badgeHtml}
-      ${completeHtml}
+      ${seriesHtml}
     `;
   }
 
@@ -431,6 +451,8 @@
     const episodes = sortEpisodes(drama.episodes || []);
     const nextEpNum = getNextEpisodeNumber(drama);
     const completed = isSeriesComplete(drama);
+    const seriesInfo = getSeriesStatusInfo(drama);
+    const seriesMode = drama.seriesStatus || 'auto';
     const maxAttr = drama.totalEpisodes ? ` max="${escapeHtml(drama.totalEpisodes)}"` : '';
     const highlightId = state.highlightEpId;
     state.highlightEpId = null;
@@ -513,7 +535,7 @@
           <div class="drama-hero-meta">
             ${drama.year ? `<span>${escapeHtml(drama.year)}</span>` : ''}
             <span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>
-            ${completed ? '<span class="status-badge complete-pill-inline">✓ Completed Series</span>' : ''}
+            <span class="status-badge ${seriesInfo.inlineClass}">${escapeHtml(seriesInfo.label)}</span>
           </div>
           ${drama.notes ? `<p class="drama-notes">${escapeHtml(drama.notes)}</p>` : ''}
           <div class="drama-hero-actions">
@@ -521,6 +543,13 @@
               <option value="watching"${drama.status === 'watching' ? ' selected' : ''}>Watching</option>
               <option value="plan"${drama.status === 'plan' ? ' selected' : ''}>Plan to Watch</option>
               <option value="watched"${drama.status === 'watched' ? ' selected' : ''}>Watched</option>
+            </select>
+            <select id="drama-series-status-select" class="status-select" aria-label="Series release status">
+              <option value="auto"${seriesMode === 'auto' ? ' selected' : ''}>Series: Auto (${completed ? 'Complete' : 'On Going'})</option>
+              <option value="on_hold"${seriesMode === 'on_hold' ? ' selected' : ''}>Series: On Hold</option>
+              <option value="abandoned"${seriesMode === 'abandoned' ? ' selected' : ''}>Series: Abandoned</option>
+              <option value="discontinued"${seriesMode === 'discontinued' ? ' selected' : ''}>Series: Discontinued</option>
+              <option value="completed"${seriesMode === 'completed' ? ' selected' : ''}>Series: Completed</option>
             </select>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-drama">Edit Details</button>
             <button type="button" class="btn btn-danger btn-sm" id="btn-delete-drama">Delete</button>
@@ -531,10 +560,10 @@
       ${completed ? `
         <section class="complete-banner" aria-label="Series completed">
           <div class="complete-banner-text">
-            <span class="complete-banner-title">✓ All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected</span>
-            <span class="complete-banner-sub">This series is marked Complete. To add Episode ${Number(drama.totalEpisodes) + 1}, update Total Episodes in Edit Details first.</span>
+            <span class="complete-banner-title">✓ ${drama.totalEpisodes ? `All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected` : 'Series marked Complete'}</span>
+            <span class="complete-banner-sub">${drama.totalEpisodes ? `This series is marked Complete. To add Episode ${Number(drama.totalEpisodes) + 1}, update Total Episodes in Edit Details first.` : 'Switch Series Status back to Auto (On Going) if more episodes become available.'}</span>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-extend-total">Change Total Episodes</button>
+          ${drama.totalEpisodes ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-extend-total">Change Total Episodes</button>' : ''}
         </section>
       ` : `
         <section class="quick-add-box" aria-label="Quick add episode link">
@@ -591,6 +620,21 @@
         },
         'Update status for ' + drama.title,
         { skipRender: true }
+      );
+    });
+
+    // Series status change (Auto / On Hold / Abandoned / Discontinued / Completed)
+    const seriesStatusSelect = document.getElementById('drama-series-status-select');
+    seriesStatusSelect.addEventListener('change', function () {
+      const nextSeriesStatus = seriesStatusSelect.value;
+      applyMutation(
+        function () {
+          const target = findDrama(dramaId);
+          if (!target) return false;
+          target.seriesStatus = nextSeriesStatus;
+          target.updatedAt = new Date().toISOString();
+        },
+        'Update series status for ' + drama.title
       );
     });
 
@@ -909,6 +953,7 @@
     const d = existingDrama || {
       title: '',
       status: 'watching',
+      seriesStatus: 'auto',
       thumbnail: '',
       year: '',
       totalEpisodes: '',
@@ -937,7 +982,7 @@
 
         <div class="field-row">
           <div class="field">
-            <label for="f-status">Status</label>
+            <label for="f-status">Watch Status</label>
             <select id="f-status" class="select">
               <option value="watching"${d.status === 'watching' ? ' selected' : ''}>Watching</option>
               <option value="plan"${d.status === 'plan' ? ' selected' : ''}>Plan to Watch</option>
@@ -945,20 +990,31 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-total">Total Episodes (optional)</label>
-            <input type="number" id="f-total" class="input" min="1" value="${d.totalEpisodes || ''}" placeholder="16" />
+            <label for="f-series-status">Series Status</label>
+            <select id="f-series-status" class="select">
+              <option value="auto"${(d.seriesStatus || 'auto') === 'auto' ? ' selected' : ''}>Auto (On Going / Complete)</option>
+              <option value="on_hold"${d.seriesStatus === 'on_hold' ? ' selected' : ''}>On Hold</option>
+              <option value="abandoned"${d.seriesStatus === 'abandoned' ? ' selected' : ''}>Abandoned</option>
+              <option value="discontinued"${d.seriesStatus === 'discontinued' ? ' selected' : ''}>Discontinued</option>
+              <option value="completed"${d.seriesStatus === 'completed' ? ' selected' : ''}>Completed</option>
+            </select>
           </div>
         </div>
 
         <div class="field-row">
           <div class="field">
+            <label for="f-total">Total Episodes (optional)</label>
+            <input type="number" id="f-total" class="input" min="1" value="${d.totalEpisodes || ''}" placeholder="16" />
+          </div>
+          <div class="field">
             <label for="f-year">Year (optional)</label>
             <input type="text" id="f-year" class="input" value="${escapeHtml(d.year)}" placeholder="2026" />
           </div>
-          <div class="field">
-            <label for="f-notes">Short Note (optional)</label>
-            <input type="text" id="f-notes" class="input" value="${escapeHtml(d.notes)}" placeholder="Subbed, K-drama..." />
-          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-notes">Short Note (optional)</label>
+          <input type="text" id="f-notes" class="input" value="${escapeHtml(d.notes)}" placeholder="Subbed, K-drama..." />
         </div>
 
         <div class="modal-footer">
@@ -1006,6 +1062,7 @@
           title: title,
           thumbnail: thumbRaw ? (safeHttpUrl(thumbRaw) || thumbRaw) : '',
           status: document.getElementById('f-status').value,
+          seriesStatus: document.getElementById('f-series-status').value,
           totalEpisodes: document.getElementById('f-total').value ? Number(document.getElementById('f-total').value) : null,
           year: document.getElementById('f-year').value.trim(),
           notes: document.getElementById('f-notes').value.trim(),
