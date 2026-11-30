@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:38:26.196Z",
+  "updatedAt": "2026-11-30T17:39:57.193Z",
   "dramas": [
     {
       "id": "extraordinary-attorney-minami",
@@ -36,7 +36,8 @@
             {
               "id": "srv-mx3jbks7-88t4pm",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/t-Rpg0OJ_h5NK"
+              "url": "https://kseries.playhdhls.xyz/embed/t-Rpg0OJ_h5NK",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -52,7 +53,8 @@
             {
               "id": "srv-mx3jg8vh-fr783s",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/ecljQ-x_eVf6x"
+              "url": "https://kseries.playhdhls.xyz/embed/ecljQ-x_eVf6x",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -68,7 +70,8 @@
             {
               "id": "srv-mx3jhbpu-x5ez3p",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/qo-HxT_WCIzA2"
+              "url": "https://kseries.playhdhls.xyz/embed/qo-HxT_WCIzA2",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -84,7 +87,8 @@
             {
               "id": "srv-mx3jhzj6-aje0ta",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/RuK_r1Zty-iHh"
+              "url": "https://kseries.playhdhls.xyz/embed/RuK_r1Zty-iHh",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -100,7 +104,8 @@
             {
               "id": "srv-mx3jifs7-p7yfza",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/IAeASq_v-TMr0"
+              "url": "https://kseries.playhdhls.xyz/embed/IAeASq_v-TMr0",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -116,7 +121,8 @@
             {
               "id": "srv-mx3jiv8c-nvs8y1",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/kfGlbrKo-4_ew"
+              "url": "https://kseries.playhdhls.xyz/embed/kfGlbrKo-4_ew",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -132,7 +138,8 @@
             {
               "id": "srv-mx3jjee8-t1k2cv",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/Mf8CD-tt3y_JY"
+              "url": "https://kseries.playhdhls.xyz/embed/Mf8CD-tt3y_JY",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -148,7 +155,8 @@
             {
               "id": "srv-mx3jkpbc-rp6j7h",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/auLE_Unw-h1nY"
+              "url": "https://kseries.playhdhls.xyz/embed/auLE_Unw-h1nY",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -164,7 +172,8 @@
             {
               "id": "srv-mx3jl44v-9qp13q",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/9_4h7lHWjO-bU"
+              "url": "https://kseries.playhdhls.xyz/embed/9_4h7lHWjO-bU",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -180,7 +189,8 @@
             {
               "id": "srv-mx3jlj08-i9cq8g",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/MBdeVps-1_Zzj"
+              "url": "https://kseries.playhdhls.xyz/embed/MBdeVps-1_Zzj",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -196,7 +206,8 @@
             {
               "id": "srv-mx3jm1qk-wieupg",
               "label": "Server 1",
-              "url": "https://kseries.playhdhls.xyz/embed/J_57-8nmiUQWL"
+              "url": "https://kseries.playhdhls.xyz/embed/J_57-8nmiUQWL",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -226,7 +237,8 @@
             {
               "id": "srv-mx3j1ufx-yg6rl4",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2044128341"
+              "url": "https://www.bilibili.tv/th/video/2044128341",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -242,7 +254,8 @@
             {
               "id": "srv-mx3j2g6s-hmi90f",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2045601867"
+              "url": "https://www.bilibili.tv/th/video/2045601867",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -258,7 +271,8 @@
             {
               "id": "srv-mx3j2qgx-oygvfs",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2049746926"
+              "url": "https://www.bilibili.tv/th/video/2049746926",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -274,7 +288,8 @@
             {
               "id": "srv-mx3j32vp-itzuf2",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2040040865"
+              "url": "https://www.bilibili.tv/th/video/2040040865",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -290,7 +305,8 @@
             {
               "id": "srv-mx3j38yp-eq8e1e",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2040064676"
+              "url": "https://www.bilibili.tv/th/video/2040064676",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -306,7 +322,8 @@
             {
               "id": "srv-mx3j3ezt-xsv405",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2044697003"
+              "url": "https://www.bilibili.tv/th/video/2044697003",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -322,7 +339,8 @@
             {
               "id": "srv-mx3j3lj3-m7zw8a",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2045484094"
+              "url": "https://www.bilibili.tv/th/video/2045484094",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -338,7 +356,8 @@
             {
               "id": "srv-mx3j3sb8-2abk71",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2043633157"
+              "url": "https://www.bilibili.tv/th/video/2043633157",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -354,7 +373,8 @@
             {
               "id": "srv-mx3j3zgd-7fsiub",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2049105746"
+              "url": "https://www.bilibili.tv/th/video/2049105746",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -370,7 +390,8 @@
             {
               "id": "srv-mx3j4kmv-yl0lxy",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2045747826"
+              "url": "https://www.bilibili.tv/th/video/2045747826",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -386,7 +407,8 @@
             {
               "id": "srv-mx3j4ugq-rona84",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2041668742"
+              "url": "https://www.bilibili.tv/th/video/2041668742",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -402,7 +424,8 @@
             {
               "id": "srv-mx3j511g-j8xf8d",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2049846299"
+              "url": "https://www.bilibili.tv/th/video/2049846299",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -418,7 +441,8 @@
             {
               "id": "srv-mx3j57kc-ryfirh",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2040272385"
+              "url": "https://www.bilibili.tv/th/video/2040272385",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -434,7 +458,8 @@
             {
               "id": "srv-mx3j5g8b-wx0tg7",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2045063003"
+              "url": "https://www.bilibili.tv/th/video/2045063003",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -450,7 +475,8 @@
             {
               "id": "srv-mx3j5m91-3arihy",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2040711342"
+              "url": "https://www.bilibili.tv/th/video/2040711342",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -466,7 +492,8 @@
             {
               "id": "srv-mx3j5sva-iz2ysl",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2046802350"
+              "url": "https://www.bilibili.tv/th/video/2046802350",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -482,7 +509,8 @@
             {
               "id": "srv-mx3j5ykw-vvd0kw",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2047600913"
+              "url": "https://www.bilibili.tv/th/video/2047600913",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -498,7 +526,8 @@
             {
               "id": "srv-mx3j6575-x3hwzy",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2047239547"
+              "url": "https://www.bilibili.tv/th/video/2047239547",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -514,7 +543,8 @@
             {
               "id": "srv-mx3j6fqx-rn2zn0",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2041815278"
+              "url": "https://www.bilibili.tv/th/video/2041815278",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -530,7 +560,8 @@
             {
               "id": "srv-mx3j6ttr-hmipv6",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2047529633"
+              "url": "https://www.bilibili.tv/th/video/2047529633",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -560,7 +591,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://www.youtube.com/watch?v=Ho8Wi2iHyvY"
+              "url": "https://www.youtube.com/watch?v=Ho8Wi2iHyvY",
+              "forceEmbed": false
             }
           ],
           "note": "",
@@ -590,7 +622,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://ok.ru/video/21107132140032"
+              "url": "https://ok.ru/video/21107132140032",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=1164974812768145&set=pb.100077669106301.-2207520000&type=3",
@@ -606,7 +639,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://ok.ru/video/21231009204736"
+              "url": "https://ok.ru/video/21231009204736",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo/?fbid=1173076658624627&set=pb.100077669106301.-2207520000",
@@ -622,7 +656,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://ok.ru/video/21325269568000"
+              "url": "https://ok.ru/video/21325269568000",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo?fbid=1179289584670001&set=pb.100077669106301.-2207520000",
@@ -638,7 +673,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://ok.ru/video/21436765899264"
+              "url": "https://ok.ru/video/21436765899264",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo/?fbid=1187006690564957&set=pb.100077669106301.-2207520000",
@@ -654,7 +690,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://ok.ru/video/21567064640000"
+              "url": "https://ok.ru/video/21567064640000",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo/?fbid=1194166816515611&set=pb.100077669106301.-2207520000",
@@ -670,7 +707,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://ok.ru/video/21672604600832"
+              "url": "https://ok.ru/video/21672604600832",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo?fbid=1201786215753671&set=pb.100077669106301.-2207520000",
@@ -700,7 +738,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1IrsWbsbM3HozeDxvHM5acT0UWpwO7wkH/view"
+              "url": "https://drive.google.com/file/d/1IrsWbsbM3HozeDxvHM5acT0UWpwO7wkH/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=939411008884271&set=pb.100084461416260.-2207520000&type=3",
@@ -716,7 +755,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/4799265596775424"
+              "url": "https://www.bilibili.tv/th/video/4799265596775424",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=944245545067484&set=pb.100084461416260.-2207520000&type=3",
@@ -746,7 +786,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/12NDxeYgH4Hm64YKR1MUJAiHOPSSIJOyX/view"
+              "url": "https://drive.google.com/file/d/12NDxeYgH4Hm64YKR1MUJAiHOPSSIJOyX/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo?fbid=863100033182036&set=a.116583897833657",
@@ -762,7 +803,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1qi3DHlSZxJXMcy7CIZK7KznXNVJFe9D6/view"
+              "url": "https://drive.google.com/file/d/1qi3DHlSZxJXMcy7CIZK7KznXNVJFe9D6/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo?fbid=867409402751099&set=a.116583897833657",
@@ -778,7 +820,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1OreBqxPYe8nZI3XKg-vwSIoC_UZn3wX7/view"
+              "url": "https://drive.google.com/file/d/1OreBqxPYe8nZI3XKg-vwSIoC_UZn3wX7/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=873564085468964&set=pb.100084461416260.-2207520000&type=3",
@@ -794,7 +837,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1hQpyUlcPKmlxf5HNq79XrJJ82MmkF_C4/view"
+              "url": "https://drive.google.com/file/d/1hQpyUlcPKmlxf5HNq79XrJJ82MmkF_C4/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=894719536686752&set=pb.100084461416260.-2207520000&type=3",
@@ -810,7 +854,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1WT6jjlq8_AsRoS1VlDDwD6Lmtj9PozoU/view"
+              "url": "https://drive.google.com/file/d/1WT6jjlq8_AsRoS1VlDDwD6Lmtj9PozoU/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=905531522272220&set=pb.100084461416260.-2207520000&type=3",
@@ -826,7 +871,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1W27ezndeeQeT_iqfVrWbXD1l8vpeuQ_8/view"
+              "url": "https://drive.google.com/file/d/1W27ezndeeQeT_iqfVrWbXD1l8vpeuQ_8/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=926177893540916&set=pb.100084461416260.-2207520000&type=3",
@@ -842,7 +888,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/1SsLKBTgT-YwB5FkqaNQ9ZWcJEIzj-45R/view"
+              "url": "https://drive.google.com/file/d/1SsLKBTgT-YwB5FkqaNQ9ZWcJEIzj-45R/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=927694113389294&set=pb.100084461416260.-2207520000&type=3",
@@ -858,7 +905,8 @@
             {
               "id": "srv-1",
               "label": "Server 1",
-              "url": "https://drive.google.com/file/d/15jHiB3ZDUldGDXStkbbfvAT9fdSVmxgf/view"
+              "url": "https://drive.google.com/file/d/15jHiB3ZDUldGDXStkbbfvAT9fdSVmxgf/view",
+              "forceEmbed": false
             }
           ],
           "note": "https://web.facebook.com/photo.php?fbid=928473149978057&set=pb.100084461416260.-2207520000&type=3",
@@ -866,6 +914,14 @@
           "addedAt": "2026-11-30T16:07:04.216Z"
         }
       ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "app-mx3jzjwi-xodwg2",
+      "name": "Kseries",
+      "url": "https://kserietv.com/",
+      "icon": ""
     }
   ]
 }
