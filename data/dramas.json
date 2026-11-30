@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:22:11.913Z",
+  "updatedAt": "2026-11-30T17:22:46.690Z",
   "dramas": [
     {
       "id": "gto-2026",
@@ -40,9 +40,9 @@
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRmlx3Eybw_2gfIwViajY-TeLiEp44xcgxOMknQQV3YAdE_1w2x8DVWhexWyPjA4s63M8Vw&s=10",
       "year": "2015",
       "totalEpisodes": 20,
-      "notes": "K-Drama",
+      "notes": "K-Series",
       "createdAt": "2026-11-30T17:13:23.370Z",
-      "updatedAt": "2026-11-30T17:17:37.023Z",
+      "updatedAt": "2026-11-30T17:22:46.681Z",
       "episodes": [
         {
           "id": "1",
