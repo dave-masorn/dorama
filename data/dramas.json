@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:26:17.639Z",
+  "updatedAt": "2026-11-30T17:26:38.698Z",
   "dramas": [
     {
       "id": "gto-2026",
@@ -12,7 +12,7 @@
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T17:21:12.379Z",
-      "updatedAt": "2026-11-30T17:26:17.634Z",
+      "updatedAt": "2026-11-30T17:26:38.695Z",
       "episodes": [
         {
           "id": "1",
@@ -77,6 +77,22 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-11-30T17:26:17.634Z"
+        },
+        {
+          "id": "5",
+          "number": 5,
+          "title": "Episode 5",
+          "url": "https://kseries.playhdhls.xyz/embed/IAeASq_v-TMr0",
+          "servers": [
+            {
+              "id": "srv-mx3jifs7-p7yfza",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/IAeASq_v-TMr0"
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-11-30T17:26:38.695Z"
         }
       ]
     },
