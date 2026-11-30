@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:32:09.352Z",
+  "updatedAt": "2026-11-30T16:33:00.906Z",
   "dramas": [
     {
       "id": "analog-nurse",
@@ -11,7 +11,7 @@
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T16:27:02.853Z",
-      "updatedAt": "2026-11-30T16:32:09.347Z",
+      "updatedAt": "2026-11-30T16:33:00.900Z",
       "episodes": [
         {
           "id": "1",
@@ -34,9 +34,9 @@
         {
           "id": "3",
           "number": 3,
-          "title": "Episode 3",
+          "title": "มิคุนิ ประธานบริษัทมิคุนิ มอเตอร์",
           "url": "https://ok.ru/video/21325269568000",
-          "note": "",
+          "note": "https://web.facebook.com/photo?fbid=1179289584670001&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:32:09.347Z"
         }
