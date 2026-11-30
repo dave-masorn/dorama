@@ -556,6 +556,7 @@
     const seriesInfo = getSeriesStatusInfo(drama);
     const seriesMode = drama.seriesStatus || 'auto';
     const extSite = drama.externalUrl ? resolveExternalSite(drama.externalUrl) : null;
+    const isExternalOnly = Boolean(extSite && episodes.length === 0);
     const maxAttr = drama.totalEpisodes ? ` max="${escapeHtml(drama.totalEpisodes)}"` : '';
     const highlightId = state.highlightEpId;
     state.highlightEpId = null;
@@ -657,7 +658,7 @@
         </a>
       </div>
 
-      <section class="drama-hero">
+      <section class="drama-hero"${isExternalOnly ? ' style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;"' : ''}>
         <div class="drama-hero-poster">
           ${renderPosterMarkup(drama, false)}
         </div>
@@ -665,7 +666,7 @@
           <h1 class="drama-hero-title">${escapeHtml(drama.title)}</h1>
           <div class="drama-hero-meta">
             ${drama.year ? `<span>${escapeHtml(drama.year)}</span>` : ''}
-            <span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>
+            ${isExternalOnly ? `<span>External · ${escapeHtml(extSite.name)}</span>` : `<span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>`}
             <span class="status-badge ${seriesInfo.inlineClass}">${escapeHtml(seriesInfo.label)}</span>
           </div>
           ${drama.notes ? `<p class="drama-notes">${escapeHtml(drama.notes)}</p>` : ''}
@@ -689,7 +690,7 @@
         </div>
       </section>
 
-      ${completed ? `
+      ${isExternalOnly ? '' : (completed ? `
         <section class="complete-banner" aria-label="Series completed">
           <div class="complete-banner-text">
             <span class="complete-banner-title">✓ ${drama.totalEpisodes ? `All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected` : 'Series marked Complete'}</span>
@@ -729,14 +730,16 @@
           </form>
           <p id="quick-add-error" class="quick-add-error" hidden></p>
         </section>
-      `}
+      `)}
 
-      <section aria-label="Episodes">
-        <div class="episodes-header">
-          <h2>Episodes (${episodes.length})</h2>
-        </div>
-        ${episodesHtml}
-      </section>
+      ${isExternalOnly ? '' : `
+        <section aria-label="Episodes">
+          <div class="episodes-header">
+            <h2>Episodes (${episodes.length})</h2>
+          </div>
+          ${episodesHtml}
+        </section>
+      `}
     `;
 
     // Status change — always mutates live drama by ID
