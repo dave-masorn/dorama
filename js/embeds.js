@@ -19,7 +19,10 @@
       const re = new RegExp('(?:^|\\s)' + attr + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i');
       const m = trimmed.match(re);
       if (m) {
-        const candidate = (m[1] || m[2] || m[3] || '').trim();
+        let candidate = (m[1] || m[2] || m[3] || '').trim().replace(/&amp;/gi, '&');
+        if (candidate.startsWith('//')) {
+          candidate = 'https:' + candidate;
+        }
         if (candidate && candidate.toLowerCase() !== 'about:blank') {
           return candidate;
         }
