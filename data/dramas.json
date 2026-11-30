@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:30:45.669Z",
+  "updatedAt": "2026-11-30T16:32:09.352Z",
   "dramas": [
     {
       "id": "analog-nurse",
@@ -11,7 +11,7 @@
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T16:27:02.853Z",
-      "updatedAt": "2026-11-30T16:30:45.665Z",
+      "updatedAt": "2026-11-30T16:32:09.347Z",
       "episodes": [
         {
           "id": "1",
@@ -30,6 +30,15 @@
           "note": "https://web.facebook.com/photo/?fbid=1173076658624627&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:29:22.447Z"
+        },
+        {
+          "id": "3",
+          "number": 3,
+          "title": "Episode 3",
+          "url": "https://ok.ru/video/21325269568000",
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-11-30T16:32:09.347Z"
         }
       ]
     },
