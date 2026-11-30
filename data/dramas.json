@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:22:46.690Z",
+  "updatedAt": "2026-11-30T17:23:42.725Z",
   "dramas": [
     {
       "id": "gto-2026",
@@ -42,7 +42,7 @@
       "totalEpisodes": 20,
       "notes": "K-Series",
       "createdAt": "2026-11-30T17:13:23.370Z",
-      "updatedAt": "2026-11-30T17:22:46.681Z",
+      "updatedAt": "2026-11-30T17:23:42.713Z",
       "episodes": [
         {
           "id": "1",
