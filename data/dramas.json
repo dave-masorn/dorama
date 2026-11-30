@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:13:23.377Z",
+  "updatedAt": "2026-11-30T17:13:29.899Z",
   "dramas": [
     {
       "id": "reply-1988",
       "title": "Reply 1988",
       "status": "watching",
-      "seriesStatus": "completed",
+      "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRmlx3Eybw_2gfIwViajY-TeLiEp44xcgxOMknQQV3YAdE_1w2x8DVWhexWyPjA4s63M8Vw&s=10",
       "year": "2015",
       "totalEpisodes": 20,
       "notes": "K-Drama",
       "createdAt": "2026-11-30T17:13:23.370Z",
-      "updatedAt": "2026-11-30T17:13:23.371Z",
+      "updatedAt": "2026-11-30T17:13:29.890Z",
       "episodes": []
     },
     {
