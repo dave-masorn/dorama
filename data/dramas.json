@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:55:23.578Z",
+  "updatedAt": "2026-11-30T16:55:40.539Z",
   "dramas": [
     {
       "id": "yakitate-japan",
@@ -12,12 +12,12 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-11-30T16:55:11.060Z",
-      "updatedAt": "2026-11-30T16:55:23.568Z",
+      "updatedAt": "2026-11-30T16:55:40.535Z",
       "episodes": [
         {
           "id": "1",
           "number": 1,
-          "title": "Episode 1",
+          "title": "มาแล้ว!เด็กหนุ่มผู้มีหัตถ์ตะวัน",
           "url": "https://www.youtube.com/watch?v=Ho8Wi2iHyvY",
           "note": "",
           "watched": false,
