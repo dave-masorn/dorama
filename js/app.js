@@ -932,9 +932,10 @@
 
     let playerHtml = '';
     if (embed.embeddable && safeEmbedUrl) {
+      const refPolicy = embed.provider === 'YouTube' ? 'strict-origin-when-cross-origin' : 'no-referrer';
       const mediaEl = embed.embedType === 'video'
         ? `<video controls playsinline preload="metadata" src="${escapeHtml(safeEmbedUrl)}"></video>`
-        : `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${escapeHtml(drama.title + ' - ' + ep.title + ' (' + activeServer.label + ')')}"></iframe>`;
+        : `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" referrerpolicy="${refPolicy}" title="${escapeHtml(drama.title + ' - ' + ep.title + ' (' + activeServer.label + ')')}"></iframe>`;
 
       playerHtml = `
         <section class="player-shell" aria-label="Embedded media player">
