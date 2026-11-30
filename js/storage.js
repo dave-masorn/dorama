@@ -113,17 +113,20 @@
   }
 
   function normalizeData(data) {
-    if (!data || typeof data !== 'object' || !Array.isArray(data.dramas)) {
+    if (!data || typeof data !== 'object') {
       return {
         version: 1,
         updatedAt: new Date().toISOString(),
         dramas: [],
+        shortcuts: [],
       };
     }
+    const rawDramas = Array.isArray(data.dramas) ? data.dramas : [];
+    const rawShortcuts = Array.isArray(data.shortcuts) ? data.shortcuts : [];
     return {
       version: data.version || 1,
       updatedAt: data.updatedAt || new Date().toISOString(),
-      dramas: data.dramas.map(function (d) {
+      dramas: rawDramas.map(function (d) {
         return {
           id: String(d.id || generateId('drama')),
           title: String(d.title || 'Untitled Drama'),
@@ -173,6 +176,16 @@
             : [],
         };
       }),
+      shortcuts: rawShortcuts
+        .filter(function (sc) { return sc && sc.url; })
+        .map(function (sc) {
+          return {
+            id: String(sc.id || generateId('app')),
+            name: String(sc.name || 'Link').trim(),
+            url: String(sc.url || '').trim(),
+            icon: String(sc.icon || '').trim(),
+          };
+        }),
     };
   }
 

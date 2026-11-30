@@ -10,6 +10,7 @@
   'use strict';
 
   const appEl = document.getElementById('app');
+  const footerEl = document.getElementById('site-footer');
   const modalBackdrop = document.getElementById('modal-backdrop');
   const modalPanel = document.getElementById('modal-panel');
   const toastRegion = document.getElementById('toast-region');
@@ -19,6 +20,8 @@
   const btnSyncSettings = document.getElementById('btn-sync-settings');
   const btnAddDrama = document.getElementById('btn-add-drama');
 
+  const PAGE_SIZE = 15;
+
   const STATUS_META = {
     watching: { label: 'Watching', badgeClass: 'status-watching' },
     plan: { label: 'Plan to Watch', badgeClass: 'status-plan' },
@@ -26,9 +29,11 @@
   };
 
   let state = {
-    data: { version: 1, updatedAt: '', dramas: [] },
+    data: { version: 1, updatedAt: '', dramas: [], shortcuts: [] },
     filter: 'all',
     search: '',
+    page: 1,
+    editingShortcuts: false,
     pendingSyncs: 0,
     lastSyncError: null,
     highlightEpId: null,
@@ -346,6 +351,15 @@
       return true;
     });
 
+    const totalFiltered = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+
+    const startIdx = (state.page - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, totalFiltered);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
     const tabs = [
       { key: 'all', label: 'All' },
       { key: 'watching', label: 'Watching' },
@@ -361,7 +375,9 @@
       .join('');
 
     let gridHtml = '';
-    if (filtered.length === 0) {
+    let paginationHtml = '';
+
+    if (totalFiltered === 0) {
       const emptyMsg = dramas.length === 0
         ? 'Add your first drama so you never lose an episode link when switching to your Smart TV.'
         : 'No dramas match your current filter or search.';
@@ -373,7 +389,7 @@
         </div>
       `;
     } else {
-      gridHtml = '<div class="drama-grid">' + filtered.map(function (d) {
+      gridHtml = '<div class="drama-grid">' + pageItems.map(function (d) {
         const epCount = (d.episodes || []).length;
         const watchedCount = (d.episodes || []).filter(function (e) { return e.watched; }).length;
         const progressText = d.totalEpisodes
@@ -396,6 +412,23 @@
           </a>
         `;
       }).join('') + '</div>';
+
+      if (totalPages > 1) {
+        let pageButtons = '';
+        for (let p = 1; p <= totalPages; p++) {
+          pageButtons += `<button type="button" class="page-btn${p === state.page ? ' is-active' : ''}" data-page="${p}" aria-label="Page ${p}"${p === state.page ? ' aria-current="page"' : ''}>${p}</button>`;
+        }
+        paginationHtml = `
+          <nav class="pagination-bar" aria-label="Pagination">
+            <span class="pagination-info">Showing ${startIdx + 1}–${endIdx} of ${totalFiltered} · Page ${state.page} of ${totalPages}</span>
+            <div class="pagination-controls">
+              <button type="button" class="page-btn" data-page="${state.page - 1}"${state.page <= 1 ? ' disabled' : ''}>← Prev</button>
+              ${pageButtons}
+              <button type="button" class="page-btn" data-page="${state.page + 1}"${state.page >= totalPages ? ' disabled' : ''}>Next →</button>
+            </div>
+          </nav>
+        `;
+      }
     }
 
     appEl.innerHTML = `
@@ -416,12 +449,25 @@
         </div>
       </section>
       ${gridHtml}
+      ${paginationHtml}
     `;
 
     appEl.querySelectorAll('.tab-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.filter = btn.getAttribute('data-filter');
+        state.page = 1;
         renderLibrary();
+      });
+    });
+
+    appEl.querySelectorAll('[data-page]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const nextPage = Number(btn.getAttribute('data-page'));
+        if (nextPage >= 1 && nextPage <= totalPages && nextPage !== state.page) {
+          state.page = nextPage;
+          renderLibrary();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
     });
 
@@ -429,6 +475,7 @@
     if (searchInput) {
       searchInput.addEventListener('input', function () {
         state.search = searchInput.value;
+        state.page = 1;
         renderLibrary();
         const freshInput = document.getElementById('library-search');
         if (freshInput) {
@@ -1191,6 +1238,7 @@
             },
             payload
           );
+          state.page = 1;
           applyMutation(
             function (data) {
               data.dramas.unshift(newDrama);
@@ -1631,6 +1679,239 @@
     });
   }
 
+  // ---------- Smart TV App Dock Footer ----------
+
+  function getFaviconUrl(rawUrl) {
+    const parsed = EmbedEngine.parseUrl(rawUrl);
+    if (!parsed || !parsed.hostname) return '';
+    return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
+  }
+
+  function renderFooter() {
+    if (!footerEl) return;
+    const shortcuts = state.data.shortcuts || [];
+    const isEditing = state.editingShortcuts;
+
+    const tilesHtml = shortcuts.map(function (sc) {
+      const safeUrl = safeHttpUrl(sc.url);
+      const customIcon = safeHttpUrl(sc.icon);
+      const faviconUrl = !customIcon ? getFaviconUrl(safeUrl) : '';
+      const imgUrl = customIcon || faviconUrl;
+      const isFavicon = !customIcon && Boolean(faviconUrl);
+
+      const iconHtml = imgUrl
+        ? `
+          <img
+            src="${escapeHtml(imgUrl)}"
+            alt="${escapeHtml(sc.name)}"
+            class="tv-app-icon${isFavicon ? ' is-favicon' : ''}"
+            loading="lazy"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <span class="tv-app-monogram" style="display:none;">${escapeHtml(getMonogram(sc.name))}</span>
+        `
+        : `<span class="tv-app-monogram">${escapeHtml(getMonogram(sc.name))}</span>`;
+
+      const editControlsHtml = isEditing
+        ? `
+          <div class="tv-app-edit-controls">
+            <button type="button" class="tv-app-mini-btn" data-sc-edit="${escapeHtml(sc.id)}" title="Edit app" aria-label="Edit ${escapeHtml(sc.name)}">✎</button>
+            <button type="button" class="tv-app-mini-btn is-danger" data-sc-delete="${escapeHtml(sc.id)}" title="Remove app" aria-label="Remove ${escapeHtml(sc.name)}">✕</button>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="tv-app-item">
+          ${editControlsHtml}
+          <a href="${escapeHtml(safeUrl || '#')}" target="_blank" rel="noopener noreferrer" class="tv-app-link" title="${escapeHtml(sc.name)}">
+            <div class="tv-app-tile">${iconHtml}</div>
+            <span class="tv-app-name">${escapeHtml(sc.name)}</span>
+          </a>
+        </div>
+      `;
+    }).join('');
+
+    footerEl.innerHTML = `
+      <div class="footer-inner">
+        <div class="footer-head">
+          <span class="footer-title">Quick Apps</span>
+          <div class="footer-actions">
+            ${shortcuts.length > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-sc-edit">${isEditing ? 'Done' : 'Edit Apps'}</button>` : ''}
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-footer-add-app">+ Add App</button>
+          </div>
+        </div>
+        <div class="tv-app-dock">
+          ${tilesHtml}
+          <div class="tv-app-item">
+            <button type="button" class="tv-app-add-btn" id="btn-dock-add-app" aria-label="Add website app">
+              <div class="tv-app-add-tile">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </div>
+              <span class="tv-app-name">Add App</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const addBtn1 = document.getElementById('btn-footer-add-app');
+    const addBtn2 = document.getElementById('btn-dock-add-app');
+    if (addBtn1) addBtn1.addEventListener('click', function () { openShortcutModal(null); });
+    if (addBtn2) addBtn2.addEventListener('click', function () { openShortcutModal(null); });
+
+    const toggleEditBtn = document.getElementById('btn-toggle-sc-edit');
+    if (toggleEditBtn) {
+      toggleEditBtn.addEventListener('click', function () {
+        state.editingShortcuts = !state.editingShortcuts;
+        renderFooter();
+      });
+    }
+
+    footerEl.querySelectorAll('[data-sc-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openShortcutModal(btn.getAttribute('data-sc-edit'));
+      });
+    });
+
+    footerEl.querySelectorAll('[data-sc-delete]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const scId = btn.getAttribute('data-sc-delete');
+        const target = (state.data.shortcuts || []).find(function (s) { return s.id === scId; });
+        if (!target) return;
+        if (!window.confirm('Remove "' + target.name + '" from Quick Apps?')) return;
+        applyMutation(
+          function (data) {
+            data.shortcuts = (data.shortcuts || []).filter(function (s) { return s.id !== scId; });
+            if (data.shortcuts.length === 0) state.editingShortcuts = false;
+          },
+          'Remove quick app: ' + target.name,
+          { preserveScroll: true }
+        );
+      });
+    });
+  }
+
+  function openShortcutModal(existingId) {
+    const existing = existingId
+      ? (state.data.shortcuts || []).find(function (s) { return s.id === existingId; })
+      : null;
+    const isEdit = Boolean(existing);
+    const sc = existing || { name: '', url: '', icon: '' };
+
+    const html = `
+      <div class="modal-header">
+        <h2 id="modal-title">${isEdit ? 'Edit Quick App' : 'Add Quick App'}</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="shortcut-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="sc-name">App / Site Name *</label>
+          <input type="text" id="sc-name" class="input" required value="${escapeHtml(sc.name)}" placeholder="e.g. YouTube, Bilibili, Netflix..." />
+        </div>
+
+        <div class="field">
+          <label for="sc-url">Website URL *</label>
+          <input type="text" inputmode="url" id="sc-url" class="input" required value="${escapeHtml(sc.url)}" placeholder="https://www.youtube.com" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="sc-icon">Icon / Logo URL (optional)</label>
+          <div class="thumb-preview-row">
+            <div class="tv-app-tile" id="sc-icon-preview" style="width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0;"></div>
+            <input type="text" inputmode="url" id="sc-icon" class="input" value="${escapeHtml(sc.icon)}" placeholder="Leave blank to auto-fetch site icon" />
+          </div>
+          <p class="field-hint">Paste any square logo/icon image URL, or leave blank to use the website's icon automatically.</p>
+        </div>
+
+        <p id="sc-modal-error" class="quick-add-error" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">${isEdit ? 'Save App' : 'Add App'}</button>
+        </div>
+      </form>
+    `;
+
+    openModal(html, function () {
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+      const nameInput = document.getElementById('sc-name');
+      const urlInput = document.getElementById('sc-url');
+      const iconInput = document.getElementById('sc-icon');
+      const previewEl = document.getElementById('sc-icon-preview');
+      const errEl = document.getElementById('sc-modal-error');
+
+      function updateIconPreview() {
+        const customIcon = safeHttpUrl(iconInput.value.trim());
+        const siteUrl = safeHttpUrl(urlInput.value.trim());
+        const autoFav = !customIcon && siteUrl ? getFaviconUrl(siteUrl) : '';
+        const src = customIcon || autoFav;
+        if (src) {
+          previewEl.innerHTML = `<img src="${escapeHtml(src)}" alt="Preview" class="tv-app-icon${autoFav ? ' is-favicon' : ''}" style="${autoFav ? 'width:28px;height:28px;' : ''}" onerror="this.parentElement.innerHTML='<span class=\\'tv-app-monogram\\' style=\\'font-size:16px\\'>?</span>'" />`;
+        } else {
+          previewEl.innerHTML = `<span class="tv-app-monogram" style="font-size: 16px;">${escapeHtml(getMonogram(nameInput.value || 'A'))}</span>`;
+        }
+      }
+
+      updateIconPreview();
+      nameInput.addEventListener('input', updateIconPreview);
+      urlInput.addEventListener('input', updateIconPreview);
+      iconInput.addEventListener('input', updateIconPreview);
+
+      document.getElementById('shortcut-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        const url = safeHttpUrl(urlInput.value.trim());
+        const iconRaw = iconInput.value.trim();
+        const icon = iconRaw ? (safeHttpUrl(iconRaw) || iconRaw) : '';
+
+        if (!name) {
+          errEl.textContent = 'Please enter a name for the app.';
+          errEl.hidden = false;
+          nameInput.focus();
+          return;
+        }
+        if (!url) {
+          errEl.textContent = 'Please enter a valid website URL (e.g. https://...).';
+          errEl.hidden = false;
+          urlInput.focus();
+          return;
+        }
+
+        closeModal();
+        if (isEdit) {
+          applyMutation(
+            function (data) {
+              const target = (data.shortcuts || []).find(function (s) { return s.id === existingId; });
+              if (!target) return false;
+              target.name = name;
+              target.url = url;
+              target.icon = icon;
+            },
+            'Edit quick app: ' + name,
+            { preserveScroll: true }
+          );
+        } else {
+          applyMutation(
+            function (data) {
+              data.shortcuts = data.shortcuts || [];
+              data.shortcuts.push({
+                id: StorageEngine.generateId('app'),
+                name: name,
+                url: url,
+                icon: icon,
+              });
+            },
+            'Add quick app: ' + name,
+            { preserveScroll: true, successMessage: name + ' added to Quick Apps' }
+          );
+        }
+      });
+    });
+  }
+
   // ---------- Router & Init ----------
 
   function render(options) {
@@ -1645,6 +1926,8 @@
     } else {
       renderLibrary();
     }
+
+    renderFooter();
 
     if (preserveScroll) {
       window.scrollTo({ top: scrollY, behavior: 'instant' });
