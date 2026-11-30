@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:55:40.539Z",
+  "updatedAt": "2026-11-30T17:13:23.377Z",
   "dramas": [
+    {
+      "id": "reply-1988",
+      "title": "Reply 1988",
+      "status": "watching",
+      "seriesStatus": "completed",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRmlx3Eybw_2gfIwViajY-TeLiEp44xcgxOMknQQV3YAdE_1w2x8DVWhexWyPjA4s63M8Vw&s=10",
+      "year": "2015",
+      "totalEpisodes": 20,
+      "notes": "K-Drama",
+      "createdAt": "2026-11-30T17:13:23.370Z",
+      "updatedAt": "2026-11-30T17:13:23.371Z",
+      "episodes": []
+    },
     {
       "id": "yakitate-japan",
       "title": "แชมเปี้ยนเจปัง สูตรดังเขย่าโลก (Yakitate!! Japan)",
@@ -19,6 +32,13 @@
           "number": 1,
           "title": "มาแล้ว!เด็กหนุ่มผู้มีหัตถ์ตะวัน",
           "url": "https://www.youtube.com/watch?v=Ho8Wi2iHyvY",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://www.youtube.com/watch?v=Ho8Wi2iHyvY"
+            }
+          ],
           "note": "",
           "watched": false,
           "addedAt": "2026-11-30T16:55:23.568Z"
@@ -42,6 +62,13 @@
           "number": 1,
           "title": "“ยัยเนิร์สอนาล็อก”",
           "url": "https://ok.ru/video/21107132140032",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://ok.ru/video/21107132140032"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=1164974812768145&set=pb.100077669106301.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:28:56.586Z"
@@ -51,6 +78,13 @@
           "number": 2,
           "title": "“การปฏิรูปไร้ความเสี่ยง”",
           "url": "https://ok.ru/video/21231009204736",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://ok.ru/video/21231009204736"
+            }
+          ],
           "note": "https://web.facebook.com/photo/?fbid=1173076658624627&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:29:22.447Z"
@@ -60,6 +94,13 @@
           "number": 3,
           "title": "มิคุนิ ประธานบริษัทมิคุนิ มอเตอร์",
           "url": "https://ok.ru/video/21325269568000",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://ok.ru/video/21325269568000"
+            }
+          ],
           "note": "https://web.facebook.com/photo?fbid=1179289584670001&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:32:09.347Z"
@@ -69,6 +110,13 @@
           "number": 4,
           "title": "นาสึดะพบกับชิมิสึ ผู้ประกาศข่าวชื่อดัง",
           "url": "https://ok.ru/video/21436765899264",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://ok.ru/video/21436765899264"
+            }
+          ],
           "note": "https://web.facebook.com/photo/?fbid=1187006690564957&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:34:23.878Z"
@@ -78,6 +126,13 @@
           "number": 5,
           "title": "การตรวจรักษาทางออนไลน์",
           "url": "https://ok.ru/video/21567064640000",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://ok.ru/video/21567064640000"
+            }
+          ],
           "note": "https://web.facebook.com/photo/?fbid=1194166816515611&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:35:17.698Z"
@@ -87,6 +142,13 @@
           "number": 6,
           "title": "คาจิ พ่อมดแห่งการผ่าตัดส่องกล้อง",
           "url": "https://ok.ru/video/21672604600832",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://ok.ru/video/21672604600832"
+            }
+          ],
           "note": "https://web.facebook.com/photo?fbid=1201786215753671&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:36:40.972Z"
@@ -110,6 +172,13 @@
           "number": 1,
           "title": "“ในจักรวาลอัดแน่นไปด้วยปาฏิหาริย์ที่เรียกว่าความบังเอิญอยู่นะครับ”",
           "url": "https://drive.google.com/file/d/1IrsWbsbM3HozeDxvHM5acT0UWpwO7wkH/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1IrsWbsbM3HozeDxvHM5acT0UWpwO7wkH/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=939411008884271&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:17:30.302Z"
@@ -119,6 +188,13 @@
           "number": 2,
           "title": "“ดาวเบอร์ 1 เป็นดาวสิ้นแสง ส่วนดาวแคระน้ำตาลก็พลาดที่จะได้เป็นดาว แต่ว่าถ้ามีพลังงานใหม่มากระตุ้น ก็อาจจะเกิดการเผาไหม้ขึ้นมาใหม่ได้ครับ...”",
           "url": "https://www.bilibili.tv/th/video/4799265596775424",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://www.bilibili.tv/th/video/4799265596775424"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=944245545067484&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:20:50.548Z"
@@ -142,6 +218,13 @@
           "number": 1,
           "title": "“ถ้าไม่รู้ในสิ่งที่ไม่รู้ เราก็จะไม่รู้ในสิ่งที่ไม่รู้หรอกนะครับ”",
           "url": "https://drive.google.com/file/d/12NDxeYgH4Hm64YKR1MUJAiHOPSSIJOyX/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/12NDxeYgH4Hm64YKR1MUJAiHOPSSIJOyX/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo?fbid=863100033182036&set=a.116583897833657",
           "watched": false,
           "addedAt": "2026-11-30T15:30:00.000Z"
@@ -151,6 +234,13 @@
           "number": 2,
           "title": "“โรงเรียนคือแบบจำลองของสังคม ในสังคมขนาดเล็ก ความผิดปกติก็สามารถกลายเป็นความปกติได้ในบางครั้งขึ้นอยู่กับเหตุเริ่มต้น”",
           "url": "https://drive.google.com/file/d/1qi3DHlSZxJXMcy7CIZK7KznXNVJFe9D6/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1qi3DHlSZxJXMcy7CIZK7KznXNVJFe9D6/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo?fbid=867409402751099&set=a.116583897833657",
           "watched": false,
           "addedAt": "2026-11-30T15:50:18.550Z"
@@ -160,6 +250,13 @@
           "number": 3,
           "title": "“กฎหมายคือสิทธิในการปกป้องตนเองที่มอบให้กับประชาชนทั่วทุกคน”",
           "url": "https://drive.google.com/file/d/1OreBqxPYe8nZI3XKg-vwSIoC_UZn3wX7/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1OreBqxPYe8nZI3XKg-vwSIoC_UZn3wX7/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=873564085468964&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:02:04.594Z"
@@ -169,6 +266,13 @@
           "number": 4,
           "title": "“ห้องพิจารณาคดีมีไว้เพื่อเปิดเผยความจริง ในตอนที่ความจริงไม่เป็นที่ประจักษ์”",
           "url": "https://drive.google.com/file/d/1hQpyUlcPKmlxf5HNq79XrJJ82MmkF_C4/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1hQpyUlcPKmlxf5HNq79XrJJ82MmkF_C4/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=894719536686752&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:03:27.290Z"
@@ -178,6 +282,13 @@
           "number": 5,
           "title": "“สัมภาระที่หนักอึ้งก็ต้องให้ใครบางคนช่วยถือ ช่วยแบ่งแยกความยากลำบากนั้นออกมาเถอะนะคะ”",
           "url": "https://drive.google.com/file/d/1WT6jjlq8_AsRoS1VlDDwD6Lmtj9PozoU/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1WT6jjlq8_AsRoS1VlDDwD6Lmtj9PozoU/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=905531522272220&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:04:17.375Z"
@@ -187,6 +298,13 @@
           "number": 6,
           "title": "“ผมอยากรู้ความจริงครับ”",
           "url": "https://drive.google.com/file/d/1W27ezndeeQeT_iqfVrWbXD1l8vpeuQ_8/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1W27ezndeeQeT_iqfVrWbXD1l8vpeuQ_8/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=926177893540916&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:05:12.135Z"
@@ -196,6 +314,13 @@
           "number": 7,
           "title": "“มีคนบริสุทธิ์ต้องโทษประหารเข้าจริง ๆ นั่นหมายความว่าเราปล่อยให้คนร้ายตัวจริงต้องลอยนวลไปด้วยในขณะเดียวกัน”",
           "url": "https://drive.google.com/file/d/1SsLKBTgT-YwB5FkqaNQ9ZWcJEIzj-45R/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/1SsLKBTgT-YwB5FkqaNQ9ZWcJEIzj-45R/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=927694113389294&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:06:26.750Z"
@@ -205,6 +330,13 @@
           "number": 8,
           "title": "“ความผิดที่วงการกฎหมายได้ก่อเอาไว้ ผมรู้สึกกลัวครับ”",
           "url": "https://drive.google.com/file/d/15jHiB3ZDUldGDXStkbbfvAT9fdSVmxgf/view",
+          "servers": [
+            {
+              "id": "srv-1",
+              "label": "Server 1",
+              "url": "https://drive.google.com/file/d/15jHiB3ZDUldGDXStkbbfvAT9fdSVmxgf/view"
+            }
+          ],
           "note": "https://web.facebook.com/photo.php?fbid=928473149978057&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
           "addedAt": "2026-11-30T16:07:04.216Z"
