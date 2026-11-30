@@ -1304,6 +1304,12 @@ h1, h2, h3, h4 {
   display: block;
 }
 
+.player-aspect.is-webframe {
+  aspect-ratio: auto;
+  height: min(72vh, 640px);
+  background: var(--color-surface);
+}
+
 .player-hint {
   padding: var(--space-2) var(--space-4);
   background: var(--color-surface);

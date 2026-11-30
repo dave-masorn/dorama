@@ -38,6 +38,7 @@
     lastSyncError: null,
     highlightEpId: null,
     activeServerByEp: {},
+    webFrameByServer: {},
   };
 
   // ---------- Helpers ----------
@@ -918,6 +919,8 @@
     const embed = EmbedEngine.resolveEmbed(activeServer.url, { forceEmbed: activeServer.forceEmbed });
     const safeRawUrl = safeHttpUrl(embed.rawUrl || activeServer.url);
     const safeEmbedUrl = embed.embedUrl ? safeHttpUrl(embed.embedUrl) : '';
+    const webFrameKey = epKey + '::' + activeIdx;
+    const isWebFrameOpen = !embed.embeddable && Boolean(state.webFrameByServer[webFrameKey]);
 
     const serverTabsHtml = servers.map(function (srv, idx) {
       const srvEmbed = EmbedEngine.resolveEmbed(srv.url, { forceEmbed: srv.forceEmbed });
@@ -945,6 +948,18 @@
           <div class="player-hint">
             <span>${escapeHtml(embed.note || ('Playing ' + activeServer.label + ' (' + embed.provider + ')'))}</span>
             ${safeRawUrl ? `<a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); font-weight: 600;">Not loading? Open directly ↗</a>` : ''}
+          </div>
+        </section>
+      `;
+    } else if (isWebFrameOpen && safeRawUrl) {
+      playerHtml = `
+        <section class="player-shell" aria-label="Embedded webpage frame">
+          <div class="player-aspect is-webframe">
+            <iframe src="${escapeHtml(safeRawUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" title="${escapeHtml(drama.title + ' - ' + ep.title + ' (Web Frame)')}"></iframe>
+          </div>
+          <div class="player-hint">
+            <span>Web Frame — scroll to the player and tap fullscreen. Blank or blocked? Use Open in New Tab.</span>
+            <button type="button" id="btn-close-webframe" class="btn btn-ghost btn-sm">Close Frame</button>
           </div>
         </section>
       `;
@@ -1008,6 +1023,7 @@
             </a>
           ` : ''}
           <button type="button" id="btn-copy-url" class="btn btn-secondary btn-lg">Copy URL</button>
+          ${!embed.embeddable && safeRawUrl ? `<button type="button" id="btn-toggle-webframe" class="btn btn-secondary btn-lg">${isWebFrameOpen ? 'Close Web Frame' : 'Try Web Frame'}</button>` : ''}
           ${servers.length > 1 ? `<button type="button" id="btn-remove-server" class="btn btn-danger btn-sm" style="margin-left: auto;">Remove ${escapeHtml(activeServer.label)}</button>` : ''}
         </div>
       </section>
@@ -1068,6 +1084,22 @@
     document.getElementById('btn-ep-edit').addEventListener('click', function () {
       openEpisodeModal(dramaId, epId);
     });
+
+    const toggleWebFrameBtn = document.getElementById('btn-toggle-webframe');
+    if (toggleWebFrameBtn) {
+      toggleWebFrameBtn.addEventListener('click', function () {
+        state.webFrameByServer[webFrameKey] = !isWebFrameOpen;
+        renderEpisodePage(dramaId, epId);
+      });
+    }
+
+    const closeWebFrameBtn = document.getElementById('btn-close-webframe');
+    if (closeWebFrameBtn) {
+      closeWebFrameBtn.addEventListener('click', function () {
+        state.webFrameByServer[webFrameKey] = false;
+        renderEpisodePage(dramaId, epId);
+      });
+    }
 
     document.getElementById('btn-copy-url').addEventListener('click', async function () {
       try {
