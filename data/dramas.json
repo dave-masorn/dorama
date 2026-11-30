@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T18:37:58.252Z",
+  "updatedAt": "2026-11-30T18:38:17.916Z",
   "dramas": [
     {
       "id": "extraordinary-attorney-minami",
@@ -8,12 +8,12 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://image.tmdb.org/t/p/w342/xnNu56T04JDZRBIDxclpr83s7K.jpg",
-      "externalUrl": "",
+      "externalUrl": "https://www.123-hdc.com/extraordinary-attorney-minami",
       "year": "2026",
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T17:38:26.195Z",
-      "updatedAt": "2026-11-30T18:37:58.243Z",
+      "updatedAt": "2026-11-30T18:38:17.904Z",
       "episodes": []
     },
     {
