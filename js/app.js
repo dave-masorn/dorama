@@ -125,9 +125,25 @@
     });
   }
 
+  function isSeriesComplete(drama) {
+    if (!drama || !drama.totalEpisodes || drama.totalEpisodes <= 0) return false;
+    return (drama.episodes || []).length >= Number(drama.totalEpisodes);
+  }
+
   function getNextEpisodeNumber(drama) {
-    if (!drama.episodes || drama.episodes.length === 0) return 1;
-    const maxNum = drama.episodes.reduce(function (max, ep) {
+    const eps = drama.episodes || [];
+    if (eps.length === 0) return 1;
+
+    // If totalEpisodes is set, pick the first missing integer slot in 1..totalEpisodes
+    if (drama.totalEpisodes && drama.totalEpisodes > 0) {
+      const existing = new Set(eps.map(function (e) { return Number(e.number); }));
+      for (let i = 1; i <= drama.totalEpisodes; i++) {
+        if (!existing.has(i)) return i;
+      }
+      return drama.totalEpisodes;
+    }
+
+    const maxNum = eps.reduce(function (max, ep) {
       const n = Number(ep.number) || 0;
       return n > max ? n : max;
     }, 0);
@@ -245,8 +261,12 @@
   function renderPosterMarkup(drama, includeBadge) {
     const safeThumb = safeHttpUrl(drama.thumbnail);
     const statusInfo = STATUS_META[drama.status] || STATUS_META.watching;
+    const completed = isSeriesComplete(drama);
     const badgeHtml = includeBadge
       ? `<span class="status-badge poster-status ${statusInfo.badgeClass}">${escapeHtml(statusInfo.label)}</span>`
+      : '';
+    const completeHtml = includeBadge && completed
+      ? `<span class="status-badge poster-complete" title="All ${escapeHtml(drama.totalEpisodes)} episodes added">✓ Complete</span>`
       : '';
 
     if (safeThumb) {
@@ -263,6 +283,7 @@
           <span class="poster-fallback-title">${escapeHtml(drama.title)}</span>
         </div>
         ${badgeHtml}
+        ${completeHtml}
       `;
     }
 
@@ -272,6 +293,7 @@
         <span class="poster-fallback-title">${escapeHtml(drama.title)}</span>
       </div>
       ${badgeHtml}
+      ${completeHtml}
     `;
   }
 
@@ -408,6 +430,8 @@
 
     const episodes = sortEpisodes(drama.episodes || []);
     const nextEpNum = getNextEpisodeNumber(drama);
+    const completed = isSeriesComplete(drama);
+    const maxAttr = drama.totalEpisodes ? ` max="${escapeHtml(drama.totalEpisodes)}"` : '';
     const highlightId = state.highlightEpId;
     state.highlightEpId = null;
 
@@ -489,6 +513,7 @@
           <div class="drama-hero-meta">
             ${drama.year ? `<span>${escapeHtml(drama.year)}</span>` : ''}
             <span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>
+            ${completed ? '<span class="status-badge complete-pill-inline">✓ Completed Series</span>' : ''}
           </div>
           ${drama.notes ? `<p class="drama-notes">${escapeHtml(drama.notes)}</p>` : ''}
           <div class="drama-hero-actions">
@@ -503,37 +528,47 @@
         </div>
       </section>
 
-      <section class="quick-add-box" aria-label="Quick add episode link">
-        <div class="quick-add-title">
-          <span>Add Episode Link</span>
-          <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, or any URL</span>
-        </div>
-        <form id="quick-add-form" class="quick-add-form" novalidate>
-          <input
-            type="number"
-            id="quick-ep-num"
-            class="input"
-            value="${nextEpNum}"
-            min="0"
-            step="any"
-            placeholder="Ep #"
-            aria-label="Episode number"
-            required
-          />
-          <input
-            type="text"
-            inputmode="url"
-            id="quick-ep-url"
-            class="input"
-            placeholder="https://drive.google.com/file/d/..."
-            aria-label="Episode link URL"
-            autocomplete="off"
-            required
-          />
-          <button type="submit" id="quick-ep-submit" class="btn btn-primary">Add Episode</button>
-        </form>
-        <p id="quick-add-error" class="quick-add-error" hidden></p>
-      </section>
+      ${completed ? `
+        <section class="complete-banner" aria-label="Series completed">
+          <div class="complete-banner-text">
+            <span class="complete-banner-title">✓ All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected</span>
+            <span class="complete-banner-sub">This series is marked Complete. To add Episode ${Number(drama.totalEpisodes) + 1}, update Total Episodes in Edit Details first.</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-extend-total">Change Total Episodes</button>
+        </section>
+      ` : `
+        <section class="quick-add-box" aria-label="Quick add episode link">
+          <div class="quick-add-title">
+            <span>Add Episode Link</span>
+            <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, or any URL</span>
+          </div>
+          <form id="quick-add-form" class="quick-add-form" novalidate>
+            <input
+              type="number"
+              id="quick-ep-num"
+              class="input"
+              value="${nextEpNum}"
+              min="1"${maxAttr}
+              step="any"
+              placeholder="Ep #"
+              aria-label="Episode number"
+              required
+            />
+            <input
+              type="text"
+              inputmode="url"
+              id="quick-ep-url"
+              class="input"
+              placeholder="https://drive.google.com/file/d/..."
+              aria-label="Episode link URL"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="quick-ep-submit" class="btn btn-primary">Add Episode</button>
+          </form>
+          <p id="quick-add-error" class="quick-add-error" hidden></p>
+        </section>
+      `}
 
       <section aria-label="Episodes">
         <div class="episodes-header">
@@ -577,87 +612,117 @@
       );
     });
 
-    // Live embed detection hint on quick paste
-    const quickUrlInput = document.getElementById('quick-ep-url');
-    const quickNumInput = document.getElementById('quick-ep-num');
-    const quickHint = document.getElementById('quick-embed-hint');
-    const quickError = document.getElementById('quick-add-error');
+    // Extend Total Episodes shortcut (when series is complete)
+    const extendBtn = document.getElementById('btn-extend-total');
+    if (extendBtn) {
+      extendBtn.addEventListener('click', function () {
+        openDramaModal(dramaId, { focusField: 'f-total' });
+      });
+    }
 
-    quickUrlInput.addEventListener('input', function () {
-      quickError.hidden = true;
-      quickError.textContent = '';
-      const val = quickUrlInput.value.trim();
-      if (!val) {
-        quickHint.textContent = 'Paste Google Drive, Bilibili, YouTube, or any URL';
-        quickHint.style.color = 'var(--color-ink-subtle)';
-        return;
-      }
-      const normalized = safeHttpUrl(val);
-      if (!normalized) {
-        quickHint.textContent = 'Enter a valid web link (e.g. https://...)';
-        quickHint.style.color = 'var(--color-danger)';
-        return;
-      }
-      const info = EmbedEngine.resolveEmbed(normalized);
-      if (info.embeddable) {
-        quickHint.textContent = `Detected: ${info.provider} (embedded player)`;
-        quickHint.style.color = 'var(--color-embed)';
-      } else {
-        quickHint.textContent = `Detected: ${info.provider} (raw link page)`;
-        quickHint.style.color = 'var(--color-ink-muted)';
-      }
-    });
+    // Live embed detection hint & submit (only rendered when series has open episode slots)
+    const quickForm = document.getElementById('quick-add-form');
+    if (quickForm) {
+      const quickUrlInput = document.getElementById('quick-ep-url');
+      const quickNumInput = document.getElementById('quick-ep-num');
+      const quickHint = document.getElementById('quick-embed-hint');
+      const quickError = document.getElementById('quick-add-error');
 
-    // Quick add episode submit — rigid validation + live mutation + instant highlight
-    document.getElementById('quick-add-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const rawUrl = quickUrlInput.value.trim();
-      const normalizedUrl = safeHttpUrl(rawUrl);
-
-      if (!rawUrl || !normalizedUrl) {
-        quickError.textContent = 'Please paste a valid episode URL (e.g. https://drive.google.com/...).';
-        quickError.hidden = false;
-        quickUrlInput.focus();
-        return;
-      }
-
-      const parsedNum = Number(quickNumInput.value);
-      const liveDrama = findDrama(dramaId);
-      if (!liveDrama) return;
-
-      const epNumber = !isNaN(parsedNum) && quickNumInput.value !== '' ? parsedNum : getNextEpisodeNumber(liveDrama);
-      const newEpId = makeUniqueEpisodeId(liveDrama, epNumber, null);
-      const newEp = {
-        id: newEpId,
-        number: epNumber,
-        title: 'Episode ' + epNumber,
-        url: normalizedUrl,
-        note: '',
-        watched: false,
-        addedAt: new Date().toISOString(),
-      };
-
-      state.highlightEpId = newEpId;
-
-      applyMutation(
-        function () {
-          const target = findDrama(dramaId);
-          if (!target) return false;
-          target.episodes = target.episodes || [];
-          target.episodes.push(newEp);
-          target.updatedAt = new Date().toISOString();
-        },
-        `Add ${liveDrama.title} Ep ${epNumber}`,
-        {
-          preserveScroll: true,
-          successMessage: `Episode ${epNumber} added & synced`,
+      quickUrlInput.addEventListener('input', function () {
+        quickError.hidden = true;
+        quickError.textContent = '';
+        const val = quickUrlInput.value.trim();
+        if (!val) {
+          quickHint.textContent = 'Paste Google Drive, Bilibili, YouTube, or any URL';
+          quickHint.style.color = 'var(--color-ink-subtle)';
+          return;
         }
-      );
+        const normalized = safeHttpUrl(val);
+        if (!normalized) {
+          quickHint.textContent = 'Enter a valid web link (e.g. https://...)';
+          quickHint.style.color = 'var(--color-danger)';
+          return;
+        }
+        const info = EmbedEngine.resolveEmbed(normalized);
+        if (info.embeddable) {
+          quickHint.textContent = `Detected: ${info.provider} (embedded player)`;
+          quickHint.style.color = 'var(--color-embed)';
+        } else {
+          quickHint.textContent = `Detected: ${info.provider} (raw link page)`;
+          quickHint.style.color = 'var(--color-ink-muted)';
+        }
+      });
 
-      // Focus the URL input again for fast batch pasting of multiple episodes
-      const freshUrlInput = document.getElementById('quick-ep-url');
-      if (freshUrlInput) freshUrlInput.focus();
-    });
+      quickNumInput.addEventListener('input', function () {
+        quickError.hidden = true;
+        quickError.textContent = '';
+      });
+
+      // Quick add episode submit — rigid validation + totalEpisodes guard + live mutation
+      quickForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const rawUrl = quickUrlInput.value.trim();
+        const normalizedUrl = safeHttpUrl(rawUrl);
+
+        if (!rawUrl || !normalizedUrl) {
+          quickError.textContent = 'Please paste a valid episode URL (e.g. https://drive.google.com/...).';
+          quickError.hidden = false;
+          quickUrlInput.focus();
+          return;
+        }
+
+        const liveDrama = findDrama(dramaId);
+        if (!liveDrama) return;
+
+        const parsedNum = Number(quickNumInput.value);
+        const epNumber = !isNaN(parsedNum) && quickNumInput.value !== '' ? parsedNum : getNextEpisodeNumber(liveDrama);
+
+        if (liveDrama.totalEpisodes && liveDrama.totalEpisodes > 0) {
+          if (epNumber > liveDrama.totalEpisodes) {
+            quickError.textContent = `Episode ${epNumber} exceeds Total Episodes (${liveDrama.totalEpisodes}). Update Total Episodes in Edit Details first.`;
+            quickError.hidden = false;
+            quickNumInput.focus();
+            return;
+          }
+          if ((liveDrama.episodes || []).length >= liveDrama.totalEpisodes) {
+            quickError.textContent = `All ${liveDrama.totalEpisodes} episodes are already saved. Increase Total Episodes in Edit Details to add more.`;
+            quickError.hidden = false;
+            return;
+          }
+        }
+
+        const newEpId = makeUniqueEpisodeId(liveDrama, epNumber, null);
+        const newEp = {
+          id: newEpId,
+          number: epNumber,
+          title: 'Episode ' + epNumber,
+          url: normalizedUrl,
+          note: '',
+          watched: false,
+          addedAt: new Date().toISOString(),
+        };
+
+        state.highlightEpId = newEpId;
+
+        applyMutation(
+          function () {
+            const target = findDrama(dramaId);
+            if (!target) return false;
+            target.episodes = target.episodes || [];
+            target.episodes.push(newEp);
+            target.updatedAt = new Date().toISOString();
+          },
+          `Add ${liveDrama.title} Ep ${epNumber}`,
+          {
+            preserveScroll: true,
+            successMessage: `Episode ${epNumber} added & synced`,
+          }
+        );
+
+        const freshUrlInput = document.getElementById('quick-ep-url');
+        if (freshUrlInput) freshUrlInput.focus();
+      });
+    }
 
     // Episode row action buttons — always look up live objects by ID
     appEl.querySelectorAll('[data-action]').forEach(function (btn) {
@@ -837,7 +902,8 @@
 
   // ---------- Modals: Add / Edit Drama ----------
 
-  function openDramaModal(existingDramaId) {
+  function openDramaModal(existingDramaId, options) {
+    const opts = options || {};
     const existingDrama = existingDramaId ? findDrama(existingDramaId) : null;
     const isEdit = Boolean(existingDrama);
     const d = existingDrama || {
@@ -919,6 +985,16 @@
       }
       updatePreview();
       thumbInput.addEventListener('input', updatePreview);
+
+      if (opts.focusField) {
+        const focusEl = document.getElementById(opts.focusField);
+        if (focusEl) {
+          setTimeout(function () {
+            focusEl.focus();
+            if (typeof focusEl.select === 'function') focusEl.select();
+          }, 0);
+        }
+      }
 
       document.getElementById('drama-form').addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1043,6 +1119,11 @@
         }
 
         const nextNum = Number(document.getElementById('ep-num').value);
+        if (found.drama.totalEpisodes && found.drama.totalEpisodes > 0 && nextNum > found.drama.totalEpisodes) {
+          errEl.textContent = `Episode ${nextNum} exceeds Total Episodes (${found.drama.totalEpisodes}). Update Total Episodes in Edit Details first.`;
+          errEl.hidden = false;
+          return;
+        }
         const nextTitle = document.getElementById('ep-title').value.trim() || ('Episode ' + nextNum);
         const nextNote = document.getElementById('ep-note').value.trim();
         const dramaTitle = found.drama.title;

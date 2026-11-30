@@ -413,6 +413,59 @@ h1, h2, h3, h4 {
   -webkit-backdrop-filter: blur(8px);
 }
 
+.poster-complete {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(10, 26, 20, 0.84);
+  color: var(--color-watched);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  gap: 4px;
+}
+
+.complete-pill-inline {
+  background: var(--color-watched-soft);
+  color: var(--color-watched);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  gap: 4px;
+}
+
+.complete-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid rgba(74, 222, 128, 0.32);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.complete-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.complete-banner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-watched);
+}
+
+.complete-banner-sub {
+  font-size: 12.5px;
+  color: var(--color-ink-muted);
+}
+
 .status-watching {
   background: rgba(15, 16, 20, 0.78);
   color: var(--color-accent);
