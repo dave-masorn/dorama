@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:40:36.411Z",
+  "updatedAt": "2026-11-30T17:41:32.512Z",
   "dramas": [
     {
       "id": "extraordinary-attorney-minami",
@@ -927,6 +927,12 @@
       "id": "app-mx3k0e5w-ha2arj",
       "name": "WOW-DRAMA",
       "url": "https://wow-drama.com/",
+      "icon": ""
+    },
+    {
+      "id": "app-mx3k1lg6-ihloeg",
+      "name": "123HD",
+      "url": "https://www.123-hdc.com/",
       "icon": ""
     }
   ]
