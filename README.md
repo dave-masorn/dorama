@@ -1,4 +1,4 @@
-# simD2Wlink
+# DoRaMa432
 
 A minimalist, dark-cinema personal watchlist for saving drama/series episode links on your phone or laptop and watching them later on your Smart TV.
 
