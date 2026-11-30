@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:15:36.040Z",
+  "updatedAt": "2026-11-30T16:15:46.776Z",
   "dramas": [
     {
       "id": "themis",
@@ -11,7 +11,7 @@
       "totalEpisodes": 8,
       "notes": "Example entry — edit or delete this and add your own dramas.",
       "createdAt": "2026-11-30T15:30:00.000Z",
-      "updatedAt": "2026-11-30T16:15:36.031Z",
+      "updatedAt": "2026-11-30T16:15:46.770Z",
       "episodes": [
         {
           "id": "1",
@@ -70,7 +70,7 @@
         {
           "id": "7",
           "number": 7,
-          "title": "“มีคนบริสุทธิ์ต้องโทษประหารเข้าจริง ๆ นั่นหมายความว่าเราปล่อยให้คนร้ายตัวจริงต้องลอยนวลไปด้วยในขณะเดียวกัน\"",
+          "title": "“มีคนบริสุทธิ์ต้องโทษประหารเข้าจริง ๆ นั่นหมายความว่าเราปล่อยให้คนร้ายตัวจริงต้องลอยนวลไปด้วยในขณะเดียวกัน”",
           "url": "https://drive.google.com/file/d/1SsLKBTgT-YwB5FkqaNQ9ZWcJEIzj-45R/view",
           "note": "https://web.facebook.com/photo.php?fbid=927694113389294&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
