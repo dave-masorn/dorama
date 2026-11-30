@@ -1,7 +1,19 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:15:46.776Z",
+  "updatedAt": "2026-11-30T16:17:17.943Z",
   "dramas": [
+    {
+      "id": "gift",
+      "title": "GIFT",
+      "status": "watching",
+      "thumbnail": "https://a.ltrbxd.com/resized/film-poster/1/6/0/0/7/2/0/1600720-gift-2026-0-600-0-900-crop.jpg?v=a86fe48ef5",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "J-Dorama",
+      "createdAt": "2026-11-30T16:17:17.941Z",
+      "updatedAt": "2026-11-30T16:17:17.941Z",
+      "episodes": []
+    },
     {
       "id": "themis",
       "title": "Themis",
