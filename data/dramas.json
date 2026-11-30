@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T15:59:59.100Z",
+  "updatedAt": "2026-11-30T16:00:11.263Z",
   "dramas": [
     {
       "id": "themis",
@@ -11,14 +11,14 @@
       "totalEpisodes": 16,
       "notes": "Example entry — edit or delete this and add your own dramas.",
       "createdAt": "2026-11-30T15:30:00.000Z",
-      "updatedAt": "2026-11-30T15:59:59.094Z",
+      "updatedAt": "2026-11-30T16:00:11.258Z",
       "episodes": [
         {
           "id": "1",
           "number": 1,
           "title": "“ถ้าไม่รู้ในสิ่งที่ไม่รู้ เราก็จะไม่รู้ในสิ่งที่ไม่รู้หรอกนะครับ”",
           "url": "https://drive.google.com/file/d/12NDxeYgH4Hm64YKR1MUJAiHOPSSIJOyX/view",
-          "note": "SRC: https://web.facebook.com/photo?fbid=863100033182036&set=a.116583897833657",
+          "note": "https://web.facebook.com/photo?fbid=863100033182036&set=a.116583897833657",
           "watched": false,
           "addedAt": "2026-11-30T15:30:00.000Z"
         },
