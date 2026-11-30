@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:13:29.899Z",
+  "updatedAt": "2026-11-30T17:13:44.552Z",
   "dramas": [
     {
       "id": "reply-1988",
@@ -12,8 +12,25 @@
       "totalEpisodes": 20,
       "notes": "K-Drama",
       "createdAt": "2026-11-30T17:13:23.370Z",
-      "updatedAt": "2026-11-30T17:13:29.890Z",
-      "episodes": []
+      "updatedAt": "2026-11-30T17:13:44.541Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://www.bilibili.tv/th/video/2044128341",
+          "servers": [
+            {
+              "id": "srv-mx3j1ufx-yg6rl4",
+              "label": "Server 1",
+              "url": "https://www.bilibili.tv/th/video/2044128341"
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-11-30T17:13:44.541Z"
+        }
+      ]
     },
     {
       "id": "yakitate-japan",
