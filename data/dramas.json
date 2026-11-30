@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:13:03.329Z",
+  "updatedAt": "2026-11-30T16:13:08.746Z",
   "dramas": [
     {
       "id": "themis",
@@ -11,7 +11,7 @@
       "totalEpisodes": 8,
       "notes": "Example entry — edit or delete this and add your own dramas.",
       "createdAt": "2026-11-30T15:30:00.000Z",
-      "updatedAt": "2026-11-30T16:13:03.321Z",
+      "updatedAt": "2026-11-30T16:13:08.739Z",
       "episodes": [
         {
           "id": "1",
@@ -34,7 +34,7 @@
         {
           "id": "3",
           "number": 3,
-          "title": "\"กฎหมายคือสิทธิในการปกป้องตนเองที่มอบให้กับประชาชนทั่วทุกคน\"",
+          "title": "กฎหมายคือสิทธิในการปกป้องตนเองที่มอบให้กับประชาชนทั่วทุกคน",
           "url": "https://drive.google.com/file/d/1OreBqxPYe8nZI3XKg-vwSIoC_UZn3wX7/view",
           "note": "https://web.facebook.com/photo.php?fbid=873564085468964&set=pb.100084461416260.-2207520000&type=3",
           "watched": false,
