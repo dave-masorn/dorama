@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T15:53:17.458Z",
+  "updatedAt": "2026-11-30T15:55:05.139Z",
   "dramas": [
     {
       "id": "demo-drama-1",
       "title": "Themis",
       "status": "watching",
-      "thumbnail": "",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkIJOgdgiysjyKJ4hxluq0Q2C8SvnptFa3e2XpKTtifczXIMPYJZ1SVPPb&s=10",
       "year": "2026",
       "totalEpisodes": 16,
       "notes": "Example entry — edit or delete this and add your own dramas.",
       "createdAt": "2026-11-30T15:30:00.000Z",
-      "updatedAt": "2026-11-30T15:52:47.671Z",
+      "updatedAt": "2026-11-30T15:55:05.133Z",
       "episodes": [
         {
           "id": "demo-ep-1",
