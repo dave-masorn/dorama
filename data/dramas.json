@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:17:17.943Z",
+  "updatedAt": "2026-11-30T16:17:30.308Z",
   "dramas": [
     {
       "id": "gift",
@@ -11,8 +11,18 @@
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T16:17:17.941Z",
-      "updatedAt": "2026-11-30T16:17:17.941Z",
-      "episodes": []
+      "updatedAt": "2026-11-30T16:17:30.302Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://drive.google.com/file/d/1IrsWbsbM3HozeDxvHM5acT0UWpwO7wkH/view",
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-11-30T16:17:30.302Z"
+        }
+      ]
     },
     {
       "id": "themis",
