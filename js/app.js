@@ -32,6 +32,7 @@
     pendingSyncs: 0,
     lastSyncError: null,
     highlightEpId: null,
+    activeServerByEp: {},
   };
 
   // ---------- Helpers ----------
@@ -117,6 +118,17 @@
     if (!drama) return { drama: null, ep: null };
     const ep = (drama.episodes || []).find(function (e) { return e.id === epId; }) || null;
     return { drama: drama, ep: ep };
+  }
+
+  function getEpisodeServers(ep) {
+    if (!ep) return [];
+    if (Array.isArray(ep.servers) && ep.servers.length > 0) {
+      return ep.servers;
+    }
+    if (ep.url) {
+      return [{ id: 'srv-1', label: 'Server 1', url: ep.url }];
+    }
+    return [];
   }
 
   function sortEpisodes(episodes) {
@@ -465,9 +477,14 @@
         </div>
       `
       : '<div class="episode-list">' + episodes.map(function (ep) {
-          const info = EmbedEngine.resolveEmbed(ep.url);
+          const servers = getEpisodeServers(ep);
+          const primaryUrl = servers[0] ? servers[0].url : ep.url;
+          const info = EmbedEngine.resolveEmbed(primaryUrl);
           const providerClass = info.embeddable ? 'provider-embed' : 'provider-external';
           const providerText = info.embeddable ? `${info.provider} · Embed` : `${info.provider} · Link`;
+          const serverCountHtml = servers.length > 1
+            ? `<span class="provider-pill provider-external">${servers.length} servers</span>`
+            : '';
           const isNewClass = highlightId && ep.id === highlightId ? ' is-new' : '';
 
           return `
@@ -478,6 +495,7 @@
                   <span class="ep-title">${escapeHtml(ep.title)}</span>
                   <div class="ep-sub">
                     <span class="provider-pill ${providerClass}">${escapeHtml(providerText)}</span>
+                    ${serverCountHtml}
                     ${ep.note ? `<span>${escapeHtml(ep.note)}</span>` : ''}
                   </div>
                 </div>
@@ -741,6 +759,13 @@
           number: epNumber,
           title: 'Episode ' + epNumber,
           url: normalizedUrl,
+          servers: [
+            {
+              id: StorageEngine.generateId('srv'),
+              label: 'Server 1',
+              url: normalizedUrl,
+            },
+          ],
           note: '',
           watched: false,
           addedAt: new Date().toISOString(),
@@ -834,15 +859,33 @@
     const ep = episodes[epIndex];
     const prevEp = epIndex > 0 ? episodes[epIndex - 1] : null;
     const nextEp = epIndex < episodes.length - 1 ? episodes[epIndex + 1] : null;
-    const embed = EmbedEngine.resolveEmbed(ep.url);
-    const safeRawUrl = safeHttpUrl(embed.rawUrl || ep.url);
+    const servers = getEpisodeServers(ep);
+    const epKey = drama.id + '::' + ep.id;
+    let activeIdx = Number(state.activeServerByEp[epKey] || 0);
+    if (activeIdx < 0 || activeIdx >= servers.length) activeIdx = 0;
+    state.activeServerByEp[epKey] = activeIdx;
+
+    const activeServer = servers[activeIdx] || { id: 'srv-1', label: 'Server 1', url: ep.url || '' };
+    const embed = EmbedEngine.resolveEmbed(activeServer.url);
+    const safeRawUrl = safeHttpUrl(embed.rawUrl || activeServer.url);
     const safeEmbedUrl = embed.embedUrl ? safeHttpUrl(embed.embedUrl) : '';
+
+    const serverTabsHtml = servers.map(function (srv, idx) {
+      const srvEmbed = EmbedEngine.resolveEmbed(srv.url);
+      const isActive = idx === activeIdx ? ' is-active' : '';
+      return `
+        <button type="button" class="server-tab${isActive}" data-server-idx="${idx}">
+          <span>${escapeHtml(srv.label || ('Server ' + (idx + 1)))}</span>
+          <span class="server-tab-provider">· ${escapeHtml(srvEmbed.provider)}</span>
+        </button>
+      `;
+    }).join('');
 
     let playerHtml = '';
     if (embed.embeddable && safeEmbedUrl) {
       const mediaEl = embed.embedType === 'video'
         ? `<video controls playsinline preload="metadata" src="${escapeHtml(safeEmbedUrl)}"></video>`
-        : `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${escapeHtml(drama.title + ' - ' + ep.title)}"></iframe>`;
+        : `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${escapeHtml(drama.title + ' - ' + ep.title + ' (' + activeServer.label + ')')}"></iframe>`;
 
       playerHtml = `
         <section class="player-shell" aria-label="Embedded media player">
@@ -850,7 +893,7 @@
             ${mediaEl}
           </div>
           <div class="player-hint">
-            <span>${escapeHtml(embed.note || ('Playing embedded ' + embed.provider + ' source'))}</span>
+            <span>${escapeHtml(embed.note || ('Playing ' + activeServer.label + ' (' + embed.provider + ')'))}</span>
             ${safeRawUrl ? `<a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); font-weight: 600;">Not loading? Open directly ↗</a>` : ''}
           </div>
         </section>
@@ -883,11 +926,17 @@
         </div>
       </div>
 
+      <section class="server-bar" aria-label="Episode servers">
+        <span class="server-bar-label">Servers</span>
+        ${serverTabsHtml}
+        <button type="button" id="btn-add-server" class="server-add-btn">+ Add Server</button>
+      </section>
+
       ${playerHtml}
 
       <section class="raw-link-card" aria-label="Episode source link">
         <div class="raw-link-head">
-          <span class="raw-link-label">Raw Episode Link (${escapeHtml(embed.provider)})</span>
+          <span class="raw-link-label">${escapeHtml(activeServer.label)} · Raw Link (${escapeHtml(embed.provider)})</span>
           <span class="provider-pill ${embed.embeddable ? 'provider-embed' : 'provider-external'}">
             ${embed.embeddable ? 'Embedded Player Available' : 'External Link'}
           </span>
@@ -895,7 +944,7 @@
 
         ${safeRawUrl
           ? `<a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" class="raw-url-box">${escapeHtml(safeRawUrl)}</a>`
-          : `<div class="raw-url-box">${escapeHtml(ep.url || 'Invalid URL')}</div>`
+          : `<div class="raw-url-box">${escapeHtml(activeServer.url || 'Invalid URL')}</div>`
         }
 
         ${ep.note ? `<p class="ep-note-banner">${escapeHtml(ep.note)}</p>` : ''}
@@ -909,9 +958,45 @@
             </a>
           ` : ''}
           <button type="button" id="btn-copy-url" class="btn btn-secondary btn-lg">Copy URL</button>
+          ${servers.length > 1 ? `<button type="button" id="btn-remove-server" class="btn btn-danger btn-sm" style="margin-left: auto;">Remove ${escapeHtml(activeServer.label)}</button>` : ''}
         </div>
       </section>
     `;
+
+    appEl.querySelectorAll('[data-server-idx]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.activeServerByEp[epKey] = Number(btn.getAttribute('data-server-idx')) || 0;
+        renderEpisodePage(dramaId, epId);
+      });
+    });
+
+    document.getElementById('btn-add-server').addEventListener('click', function () {
+      openAddServerModal(dramaId, epId);
+    });
+
+    const removeServerBtn = document.getElementById('btn-remove-server');
+    if (removeServerBtn) {
+      removeServerBtn.addEventListener('click', function () {
+        if (!window.confirm('Remove "' + activeServer.label + '" from ' + ep.title + '?')) return;
+        const dramaTitle = drama.title;
+        const epNum = ep.number;
+        const removedLabel = activeServer.label;
+        applyMutation(
+          function () {
+            const live = findEpisode(dramaId, epId);
+            if (!live.ep) return false;
+            const list = getEpisodeServers(live.ep).slice();
+            if (list.length <= 1) return false;
+            list.splice(activeIdx, 1);
+            live.ep.servers = list;
+            live.ep.url = list[0] ? list[0].url : '';
+            live.drama.updatedAt = new Date().toISOString();
+            state.activeServerByEp[epKey] = Math.max(0, activeIdx - 1);
+          },
+          `Remove ${removedLabel} from ${dramaTitle} Ep ${epNum}`
+        );
+      });
+    }
 
     document.getElementById('btn-ep-watched').addEventListener('click', function () {
       const live = findEpisode(dramaId, epId);
@@ -936,7 +1021,7 @@
 
     document.getElementById('btn-copy-url').addEventListener('click', async function () {
       try {
-        await navigator.clipboard.writeText(safeRawUrl || ep.url);
+        await navigator.clipboard.writeText(safeRawUrl || activeServer.url);
         showToast('URL copied to clipboard', 'success');
       } catch {
         showToast('Could not copy automatically — select the URL above', 'error');
@@ -1116,12 +1201,120 @@
     });
   }
 
-  // ---------- Modals: Edit Episode ----------
+  // ---------- Modals: Quick Add Server (from Episode Page) ----------
+
+  function openAddServerModal(dramaId, epId) {
+    const found = findEpisode(dramaId, epId);
+    if (!found.drama || !found.ep) return;
+    const servers = getEpisodeServers(found.ep);
+    const defaultLabel = 'Server ' + (servers.length + 1);
+
+    const html = `
+      <div class="modal-header">
+        <h2 id="modal-title">Add Server · ${escapeHtml(found.ep.title)}</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="add-server-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="srv-url">Server Link (URL) *</label>
+          <input type="text" inputmode="url" id="srv-url" class="input" required placeholder="https://drive.google.com/file/d/... or Bilibili, OK.ru..." autocomplete="off" />
+          <p class="field-hint" id="srv-detect-hint">Paste any mirror or backup link for this episode.</p>
+        </div>
+
+        <div class="field">
+          <label for="srv-label">Server Name</label>
+          <input type="text" id="srv-label" class="input" value="${escapeHtml(defaultLabel)}" placeholder="${escapeHtml(defaultLabel)}" />
+        </div>
+
+        <p id="srv-modal-error" class="quick-add-error" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Server</button>
+        </div>
+      </form>
+    `;
+
+    openModal(html, function () {
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+      const urlInput = document.getElementById('srv-url');
+      const labelInput = document.getElementById('srv-label');
+      const hintEl = document.getElementById('srv-detect-hint');
+      const errEl = document.getElementById('srv-modal-error');
+
+      urlInput.addEventListener('input', function () {
+        errEl.hidden = true;
+        const val = urlInput.value.trim();
+        if (!val) {
+          hintEl.textContent = 'Paste any mirror or backup link for this episode.';
+          hintEl.style.color = 'var(--color-ink-subtle)';
+          return;
+        }
+        const normalized = safeHttpUrl(val);
+        if (!normalized) {
+          hintEl.textContent = 'Enter a valid web link (e.g. https://...)';
+          hintEl.style.color = 'var(--color-danger)';
+          return;
+        }
+        const info = EmbedEngine.resolveEmbed(normalized);
+        hintEl.textContent = info.embeddable
+          ? `Detected: ${info.provider} (embedded player)`
+          : `Detected: ${info.provider} (raw link)`;
+        hintEl.style.color = info.embeddable ? 'var(--color-embed)' : 'var(--color-ink-muted)';
+      });
+
+      document.getElementById('add-server-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const normalizedUrl = safeHttpUrl(urlInput.value.trim());
+        if (!normalizedUrl) {
+          errEl.textContent = 'Please paste a valid server URL.';
+          errEl.hidden = false;
+          urlInput.focus();
+          return;
+        }
+
+        const label = labelInput.value.trim() || defaultLabel;
+        const epKey = dramaId + '::' + epId;
+        const dramaTitle = found.drama.title;
+        const epNum = found.ep.number;
+
+        closeModal();
+        applyMutation(
+          function () {
+            const live = findEpisode(dramaId, epId);
+            if (!live.ep) return false;
+            const list = getEpisodeServers(live.ep).slice();
+            list.push({
+              id: StorageEngine.generateId('srv'),
+              label: label,
+              url: normalizedUrl,
+            });
+            live.ep.servers = list;
+            live.ep.url = list[0].url;
+            live.drama.updatedAt = new Date().toISOString();
+            state.activeServerByEp[epKey] = list.length - 1;
+          },
+          `Add ${label} to ${dramaTitle} Ep ${epNum}`,
+          { successMessage: `${label} added & synced` }
+        );
+      });
+    });
+  }
+
+  // ---------- Modals: Edit Episode (with Multi-Server Management) ----------
 
   function openEpisodeModal(dramaId, epId) {
     const found = findEpisode(dramaId, epId);
     if (!found.drama || !found.ep) return;
     const ep = found.ep;
+    let draftServers = getEpisodeServers(ep).map(function (s) {
+      return { id: s.id, label: s.label, url: s.url };
+    });
+    if (draftServers.length === 0) {
+      draftServers.push({ id: StorageEngine.generateId('srv'), label: 'Server 1', url: '' });
+    }
 
     const html = `
       <div class="modal-header">
@@ -1141,13 +1334,16 @@
         </div>
 
         <div class="field">
-          <label for="ep-url">Episode Link (URL) *</label>
-          <input type="text" inputmode="url" id="ep-url" class="input" required value="${escapeHtml(ep.url)}" placeholder="https://drive.google.com/file/d/..." />
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <label>Servers *</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-modal-add-srv">+ Add Server</button>
+          </div>
+          <div id="server-editor-list" class="server-editor-list"></div>
         </div>
 
         <div class="field">
           <label for="ep-note">Note (optional)</label>
-          <input type="text" id="ep-note" class="input" value="${escapeHtml(ep.note)}" placeholder="e.g. 1080p Eng Sub, Mirror 2" />
+          <input type="text" id="ep-note" class="input" value="${escapeHtml(ep.note)}" placeholder="e.g. 1080p Eng Sub, SRC link..." />
         </div>
 
         <p id="ep-modal-error" class="quick-add-error" hidden></p>
@@ -1163,16 +1359,94 @@
       document.getElementById('modal-close').addEventListener('click', closeModal);
       document.getElementById('modal-cancel').addEventListener('click', closeModal);
 
+      const listEl = document.getElementById('server-editor-list');
+      const errEl = document.getElementById('ep-modal-error');
+
+      function syncDraftFromDom() {
+        const rows = listEl.querySelectorAll('.server-editor-row');
+        rows.forEach(function (row, idx) {
+          if (draftServers[idx]) {
+            draftServers[idx].label = row.querySelector('.server-label-input').value;
+            draftServers[idx].url = row.querySelector('.server-url-input').value;
+          }
+        });
+      }
+
+      function renderServerRows() {
+        listEl.innerHTML = draftServers.map(function (srv, idx) {
+          return `
+            <div class="server-editor-row" data-idx="${idx}">
+              <input
+                type="text"
+                class="input server-label-input"
+                value="${escapeHtml(srv.label)}"
+                placeholder="Server ${idx + 1}"
+                aria-label="Server ${idx + 1} label"
+              />
+              <input
+                type="text"
+                inputmode="url"
+                class="input server-url-input"
+                value="${escapeHtml(srv.url)}"
+                placeholder="https://drive.google.com/..."
+                aria-label="Server ${idx + 1} URL"
+                required
+              />
+              <button
+                type="button"
+                class="icon-btn is-danger"
+                data-remove-srv="${idx}"
+                title="Remove server"
+                aria-label="Remove server"
+                ${draftServers.length <= 1 ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : ''}
+              >✕</button>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-remove-srv]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (draftServers.length <= 1) return;
+            syncDraftFromDom();
+            const idx = Number(btn.getAttribute('data-remove-srv'));
+            draftServers.splice(idx, 1);
+            renderServerRows();
+          });
+        });
+      }
+
+      renderServerRows();
+
+      document.getElementById('btn-modal-add-srv').addEventListener('click', function () {
+        syncDraftFromDom();
+        draftServers.push({
+          id: StorageEngine.generateId('srv'),
+          label: 'Server ' + (draftServers.length + 1),
+          url: '',
+        });
+        renderServerRows();
+        const urlInputs = listEl.querySelectorAll('.server-url-input');
+        if (urlInputs.length > 0) urlInputs[urlInputs.length - 1].focus();
+      });
+
       document.getElementById('ep-form').addEventListener('submit', function (e) {
         e.preventDefault();
-        const urlVal = document.getElementById('ep-url').value.trim();
-        const normalizedUrl = safeHttpUrl(urlVal);
-        const errEl = document.getElementById('ep-modal-error');
+        syncDraftFromDom();
 
-        if (!normalizedUrl) {
-          errEl.textContent = 'Please enter a valid episode URL.';
-          errEl.hidden = false;
-          return;
+        const cleanedServers = [];
+        for (let i = 0; i < draftServers.length; i++) {
+          const rawUrl = draftServers[i].url.trim();
+          const normalizedUrl = safeHttpUrl(rawUrl);
+          if (!normalizedUrl) {
+            errEl.textContent = `Please enter a valid URL for ${draftServers[i].label || ('Server ' + (i + 1))}.`;
+            errEl.hidden = false;
+            return;
+          }
+          cleanedServers.push({
+            id: draftServers[i].id || StorageEngine.generateId('srv'),
+            label: draftServers[i].label.trim() || ('Server ' + (i + 1)),
+            url: normalizedUrl,
+          });
         }
 
         const nextNum = Number(document.getElementById('ep-num').value);
@@ -1192,7 +1466,8 @@
             if (!live.ep) return false;
             live.ep.number = nextNum;
             live.ep.title = nextTitle;
-            live.ep.url = normalizedUrl;
+            live.ep.servers = cleanedServers;
+            live.ep.url = cleanedServers[0].url;
             live.ep.note = nextNote;
             live.drama.updatedAt = new Date().toISOString();
           },

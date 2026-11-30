@@ -924,6 +924,101 @@ h1, h2, h3, h4 {
   gap: var(--space-2);
 }
 
+/* Server Switcher Bar on Episode Page */
+.server-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.server-bar-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-subtle);
+  margin-right: var(--space-1);
+}
+
+.server-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.server-tab:hover {
+  color: var(--color-ink);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+}
+
+.server-tab.is-active {
+  color: var(--color-ink-inverse);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.server-tab-provider {
+  font-size: 11px;
+  opacity: 0.78;
+  font-weight: 500;
+}
+
+.server-add-btn {
+  height: 34px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: transparent;
+  border: 1px dashed var(--color-border-strong);
+  white-space: nowrap;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.server-add-btn:hover {
+  color: var(--color-accent);
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-soft);
+}
+
+/* Server editor rows inside Edit Episode modal */
+.server-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.server-editor-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+@media (max-width: 680px) {
+  .server-editor-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .server-editor-row .server-label-input {
+    grid-column: 1 / -1;
+  }
+}
+
 .player-shell {
   width: 100%;
   background: #000000;
