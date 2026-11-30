@@ -602,9 +602,39 @@ h1, h2, h3, h4 {
 
 .quick-add-form {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) auto;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
+}
+
+.quick-add-error {
+  margin: var(--space-2) 0 0;
+  font-size: 12.5px;
+  color: var(--color-danger);
+  font-weight: 500;
+}
+
+.quick-add-error[hidden] {
+  display: none;
+}
+
+@keyframes rowFlash {
+  0% {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+  100% {
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+  }
+}
+
+.episode-row.is-new {
+  animation: rowFlash 1.4s var(--ease-out);
+}
+
+.sync-dot.is-error {
+  background: var(--color-danger);
 }
 
 /* ---------- Episode List ---------- */

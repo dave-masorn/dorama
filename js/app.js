@@ -29,7 +29,9 @@
     data: { version: 1, updatedAt: '', dramas: [] },
     filter: 'all',
     search: '',
-    isSyncing: false,
+    pendingSyncs: 0,
+    lastSyncError: null,
+    highlightEpId: null,
   };
 
   // ---------- Helpers ----------
@@ -47,6 +49,7 @@
     const parsed = EmbedEngine.parseUrl(raw);
     if (!parsed) return '';
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
     return parsed.href;
   }
 
@@ -70,8 +73,19 @@
 
   function updateSyncIndicator() {
     const connected = StorageEngine.isGitHubConnected();
-    syncDot.className = 'sync-dot' + (state.isSyncing ? ' is-syncing' : connected ? ' is-connected' : '');
-    syncLabel.textContent = state.isSyncing ? 'Syncing…' : connected ? 'Synced' : 'Sync';
+    if (state.pendingSyncs > 0) {
+      syncDot.className = 'sync-dot is-syncing';
+      syncLabel.textContent = 'Saving…';
+    } else if (state.lastSyncError) {
+      syncDot.className = 'sync-dot is-error';
+      syncLabel.textContent = 'Sync Error';
+    } else if (connected) {
+      syncDot.className = 'sync-dot is-connected';
+      syncLabel.textContent = 'Synced';
+    } else {
+      syncDot.className = 'sync-dot';
+      syncLabel.textContent = 'Sync';
+    }
   }
 
   function parseRoute() {
@@ -98,6 +112,13 @@
     return state.data.dramas.find(function (d) { return d.id === id; }) || null;
   }
 
+  function findEpisode(dramaId, epId) {
+    const drama = findDrama(dramaId);
+    if (!drama) return { drama: null, ep: null };
+    const ep = (drama.episodes || []).find(function (e) { return e.id === epId; }) || null;
+    return { drama: drama, ep: ep };
+  }
+
   function sortEpisodes(episodes) {
     return episodes.slice().sort(function (a, b) {
       return (Number(a.number) || 0) - (Number(b.number) || 0);
@@ -113,22 +134,49 @@
     return maxNum + 1;
   }
 
-  async function persistChange(commitMessage) {
-    state.isSyncing = true;
+  /**
+   * Single source of truth for all state mutations.
+   * Mutates live state.data directly, re-renders immediately, and pushes a snapshot
+   * through the serialized GitHub queue without ever replacing state.data with stale clones.
+   */
+  async function applyMutation(mutatorFn, commitMessage, options) {
+    const opts = options || {};
+    const changed = mutatorFn(state.data);
+    if (changed === false) return false;
+
+    state.data.updatedAt = new Date().toISOString();
+
+    if (opts.navigateTo) {
+      navigate(opts.navigateTo);
+    } else if (!opts.skipRender) {
+      render({ preserveScroll: opts.preserveScroll !== false });
+    }
+
+    // Take an immutable snapshot for persistence so subsequent edits never mutate what's in flight
+    const snapshot = StorageEngine.normalizeData(state.data);
+
+    state.pendingSyncs += 1;
+    state.lastSyncError = null;
     updateSyncIndicator();
+
     try {
-      const res = await StorageEngine.saveData(state.data, commitMessage);
-      state.data = res.data;
-      if (res.synced) {
-        showToast('Saved & synced to GitHub', 'success');
-      } else {
-        showToast('Saved locally (connect Sync for TV)', 'success');
-      }
-    } catch (err) {
-      showToast('Saved locally — GitHub sync failed: ' + err.message, 'error');
-    } finally {
-      state.isSyncing = false;
+      const res = await StorageEngine.saveData(snapshot, commitMessage);
+      state.pendingSyncs = Math.max(0, state.pendingSyncs - 1);
       updateSyncIndicator();
+      if (state.pendingSyncs === 0) {
+        if (res.synced) {
+          showToast(opts.successMessage || 'Saved & synced to GitHub', 'success');
+        } else {
+          showToast(opts.successMessage || 'Saved locally (connect Sync for TV)', 'success');
+        }
+      }
+      return true;
+    } catch (err) {
+      state.pendingSyncs = Math.max(0, state.pendingSyncs - 1);
+      state.lastSyncError = err.message;
+      updateSyncIndicator();
+      showToast('Saved locally — GitHub sync failed: ' + err.message, 'error');
+      return false;
     }
   }
 
@@ -327,6 +375,8 @@
 
     const episodes = sortEpisodes(drama.episodes || []);
     const nextEpNum = getNextEpisodeNumber(drama);
+    const highlightId = state.highlightEpId;
+    state.highlightEpId = null;
 
     const episodesHtml = episodes.length === 0
       ? `
@@ -339,9 +389,10 @@
           const info = EmbedEngine.resolveEmbed(ep.url);
           const providerClass = info.embeddable ? 'provider-embed' : 'provider-external';
           const providerText = info.embeddable ? `${info.provider} · Embed` : `${info.provider} · Link`;
+          const isNewClass = highlightId && ep.id === highlightId ? ' is-new' : '';
 
           return `
-            <div class="episode-row${ep.watched ? ' is-watched' : ''}">
+            <div class="episode-row${ep.watched ? ' is-watched' : ''}${isNewClass}" data-ep-row="${escapeHtml(ep.id)}">
               <a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(ep.id)}" class="episode-link-main">
                 <span class="ep-num-pill">EP ${escapeHtml(ep.number)}</span>
                 <div class="ep-text">
@@ -421,10 +472,10 @@
 
       <section class="quick-add-box" aria-label="Quick add episode link">
         <div class="quick-add-title">
-          <span>Quick Add Episode Link</span>
+          <span>Add Episode Link</span>
           <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, or any URL</span>
         </div>
-        <form id="quick-add-form" class="quick-add-form">
+        <form id="quick-add-form" class="quick-add-form" novalidate>
           <input
             type="number"
             id="quick-ep-num"
@@ -437,15 +488,18 @@
             required
           />
           <input
-            type="url"
+            type="text"
+            inputmode="url"
             id="quick-ep-url"
             class="input"
             placeholder="https://drive.google.com/file/d/..."
             aria-label="Episode link URL"
+            autocomplete="off"
             required
           />
-          <button type="submit" class="btn btn-primary">Add Episode</button>
+          <button type="submit" id="quick-ep-submit" class="btn btn-primary">Add Episode</button>
         </form>
+        <p id="quick-add-error" class="quick-add-error" hidden></p>
       </section>
 
       <section aria-label="Episodes">
@@ -456,39 +510,64 @@
       </section>
     `;
 
-    // Status change
+    // Status change — always mutates live drama by ID
     const statusSelect = document.getElementById('drama-status-select');
-    statusSelect.addEventListener('change', async function () {
-      drama.status = statusSelect.value;
-      drama.updatedAt = new Date().toISOString();
-      await persistChange('Update status for ' + drama.title);
+    statusSelect.addEventListener('change', function () {
+      const nextStatus = statusSelect.value;
+      applyMutation(
+        function () {
+          const target = findDrama(dramaId);
+          if (!target) return false;
+          target.status = nextStatus;
+          target.updatedAt = new Date().toISOString();
+        },
+        'Update status for ' + drama.title,
+        { skipRender: true }
+      );
     });
 
     // Edit & Delete Drama
     document.getElementById('btn-edit-drama').addEventListener('click', function () {
-      openDramaModal(drama);
+      openDramaModal(dramaId);
     });
 
-    document.getElementById('btn-delete-drama').addEventListener('click', async function () {
-      if (!window.confirm('Delete "' + drama.title + '" and all its episode links?')) return;
-      state.data.dramas = state.data.dramas.filter(function (d) { return d.id !== drama.id; });
-      await persistChange('Delete drama: ' + drama.title);
-      navigate('#/');
+    document.getElementById('btn-delete-drama').addEventListener('click', function () {
+      const current = findDrama(dramaId);
+      if (!current) return;
+      if (!window.confirm('Delete "' + current.title + '" and all its episode links?')) return;
+      applyMutation(
+        function (data) {
+          data.dramas = data.dramas.filter(function (d) { return d.id !== dramaId; });
+        },
+        'Delete drama: ' + current.title,
+        { navigateTo: '#/' }
+      );
     });
 
     // Live embed detection hint on quick paste
     const quickUrlInput = document.getElementById('quick-ep-url');
+    const quickNumInput = document.getElementById('quick-ep-num');
     const quickHint = document.getElementById('quick-embed-hint');
+    const quickError = document.getElementById('quick-add-error');
+
     quickUrlInput.addEventListener('input', function () {
+      quickError.hidden = true;
+      quickError.textContent = '';
       const val = quickUrlInput.value.trim();
       if (!val) {
         quickHint.textContent = 'Paste Google Drive, Bilibili, YouTube, or any URL';
         quickHint.style.color = 'var(--color-ink-subtle)';
         return;
       }
-      const info = EmbedEngine.resolveEmbed(val);
+      const normalized = safeHttpUrl(val);
+      if (!normalized) {
+        quickHint.textContent = 'Enter a valid web link (e.g. https://...)';
+        quickHint.style.color = 'var(--color-danger)';
+        return;
+      }
+      const info = EmbedEngine.resolveEmbed(normalized);
       if (info.embeddable) {
-        quickHint.textContent = `Detected: ${info.provider} (will embed player)`;
+        quickHint.textContent = `Detected: ${info.provider} (embedded player)`;
         quickHint.style.color = 'var(--color-embed)';
       } else {
         quickHint.textContent = `Detected: ${info.provider} (raw link page)`;
@@ -496,51 +575,93 @@
       }
     });
 
-    // Quick add episode submit
-    document.getElementById('quick-add-form').addEventListener('submit', async function (e) {
+    // Quick add episode submit — rigid validation + live mutation + instant highlight
+    document.getElementById('quick-add-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      const numVal = Number(document.getElementById('quick-ep-num').value);
       const rawUrl = quickUrlInput.value.trim();
-      if (!rawUrl) return;
+      const normalizedUrl = safeHttpUrl(rawUrl);
 
+      if (!rawUrl || !normalizedUrl) {
+        quickError.textContent = 'Please paste a valid episode URL (e.g. https://drive.google.com/...).';
+        quickError.hidden = false;
+        quickUrlInput.focus();
+        return;
+      }
+
+      const parsedNum = Number(quickNumInput.value);
+      const liveDrama = findDrama(dramaId);
+      if (!liveDrama) return;
+
+      const epNumber = !isNaN(parsedNum) && quickNumInput.value !== '' ? parsedNum : getNextEpisodeNumber(liveDrama);
+      const newEpId = StorageEngine.generateId('ep');
       const newEp = {
-        id: StorageEngine.generateId('ep'),
-        number: isNaN(numVal) ? nextEpNum : numVal,
-        title: 'Episode ' + (isNaN(numVal) ? nextEpNum : numVal),
-        url: rawUrl,
+        id: newEpId,
+        number: epNumber,
+        title: 'Episode ' + epNumber,
+        url: normalizedUrl,
         note: '',
         watched: false,
         addedAt: new Date().toISOString(),
       };
 
-      drama.episodes = drama.episodes || [];
-      drama.episodes.push(newEp);
-      drama.updatedAt = new Date().toISOString();
-      renderDramaDetail(drama.id);
-      await persistChange(`Add ${drama.title} Ep ${newEp.number}`);
+      state.highlightEpId = newEpId;
+
+      applyMutation(
+        function () {
+          const target = findDrama(dramaId);
+          if (!target) return false;
+          target.episodes = target.episodes || [];
+          target.episodes.push(newEp);
+          target.updatedAt = new Date().toISOString();
+        },
+        `Add ${liveDrama.title} Ep ${epNumber}`,
+        {
+          preserveScroll: true,
+          successMessage: `Episode ${epNumber} added & synced`,
+        }
+      );
+
+      // Focus the URL input again for fast batch pasting of multiple episodes
+      const freshUrlInput = document.getElementById('quick-ep-url');
+      if (freshUrlInput) freshUrlInput.focus();
     });
 
-    // Episode row action buttons
+    // Episode row action buttons — always look up live objects by ID
     appEl.querySelectorAll('[data-action]').forEach(function (btn) {
-      btn.addEventListener('click', async function () {
+      btn.addEventListener('click', function () {
         const action = btn.getAttribute('data-action');
         const epId = btn.getAttribute('data-ep-id');
-        const ep = (drama.episodes || []).find(function (item) { return item.id === epId; });
-        if (!ep) return;
+        const found = findEpisode(dramaId, epId);
+        if (!found.drama || !found.ep) return;
 
         if (action === 'toggle-watched') {
-          ep.watched = !ep.watched;
-          drama.updatedAt = new Date().toISOString();
-          renderDramaDetail(drama.id);
-          await persistChange(`Mark ${drama.title} Ep ${ep.number} ${ep.watched ? 'watched' : 'unwatched'}`);
+          const nextWatched = !found.ep.watched;
+          const epNum = found.ep.number;
+          const dramaTitle = found.drama.title;
+          applyMutation(
+            function () {
+              const live = findEpisode(dramaId, epId);
+              if (!live.ep) return false;
+              live.ep.watched = nextWatched;
+              live.drama.updatedAt = new Date().toISOString();
+            },
+            `Mark ${dramaTitle} Ep ${epNum} ${nextWatched ? 'watched' : 'unwatched'}`
+          );
         } else if (action === 'edit-ep') {
-          openEpisodeModal(drama, ep);
+          openEpisodeModal(dramaId, epId);
         } else if (action === 'delete-ep') {
-          if (!window.confirm('Remove "' + ep.title + '"?')) return;
-          drama.episodes = drama.episodes.filter(function (item) { return item.id !== ep.id; });
-          drama.updatedAt = new Date().toISOString();
-          renderDramaDetail(drama.id);
-          await persistChange(`Remove ${drama.title} Ep ${ep.number}`);
+          if (!window.confirm('Remove "' + found.ep.title + '"?')) return;
+          const epNum = found.ep.number;
+          const dramaTitle = found.drama.title;
+          applyMutation(
+            function () {
+              const live = findDrama(dramaId);
+              if (!live) return false;
+              live.episodes = (live.episodes || []).filter(function (item) { return item.id !== epId; });
+              live.updatedAt = new Date().toISOString();
+            },
+            `Remove ${dramaTitle} Ep ${epNum}`
+          );
         }
       });
     });
@@ -650,15 +771,25 @@
       </section>
     `;
 
-    document.getElementById('btn-ep-watched').addEventListener('click', async function () {
-      ep.watched = !ep.watched;
-      drama.updatedAt = new Date().toISOString();
-      renderEpisodePage(drama.id, ep.id);
-      await persistChange(`Mark ${drama.title} Ep ${ep.number} ${ep.watched ? 'watched' : 'unwatched'}`);
+    document.getElementById('btn-ep-watched').addEventListener('click', function () {
+      const live = findEpisode(dramaId, epId);
+      if (!live.ep) return;
+      const nextWatched = !live.ep.watched;
+      const epNum = live.ep.number;
+      const dramaTitle = live.drama.title;
+      applyMutation(
+        function () {
+          const target = findEpisode(dramaId, epId);
+          if (!target.ep) return false;
+          target.ep.watched = nextWatched;
+          target.drama.updatedAt = new Date().toISOString();
+        },
+        `Mark ${dramaTitle} Ep ${epNum} ${nextWatched ? 'watched' : 'unwatched'}`
+      );
     });
 
     document.getElementById('btn-ep-edit').addEventListener('click', function () {
-      openEpisodeModal(drama, ep, true);
+      openEpisodeModal(dramaId, epId);
     });
 
     document.getElementById('btn-copy-url').addEventListener('click', async function () {
@@ -673,7 +804,8 @@
 
   // ---------- Modals: Add / Edit Drama ----------
 
-  function openDramaModal(existingDrama) {
+  function openDramaModal(existingDramaId) {
+    const existingDrama = existingDramaId ? findDrama(existingDramaId) : null;
     const isEdit = Boolean(existingDrama);
     const d = existingDrama || {
       title: '',
@@ -699,7 +831,7 @@
           <label for="f-thumb">Thumbnail / Poster URL (optional)</label>
           <div class="thumb-preview-row">
             <div class="thumb-preview-box" id="f-thumb-preview">No img</div>
-            <input type="url" id="f-thumb" class="input" value="${escapeHtml(d.thumbnail)}" placeholder="https://image.tmdb.org/..." />
+            <input type="text" inputmode="url" id="f-thumb" class="input" value="${escapeHtml(d.thumbnail)}" placeholder="https://image.tmdb.org/..." />
           </div>
           <p class="field-hint">Paste any direct poster image URL. Leave blank for a clean monogram card.</p>
         </div>
@@ -755,39 +887,50 @@
       updatePreview();
       thumbInput.addEventListener('input', updatePreview);
 
-      document.getElementById('drama-form').addEventListener('submit', async function (e) {
+      document.getElementById('drama-form').addEventListener('submit', function (e) {
         e.preventDefault();
         const title = document.getElementById('f-title').value.trim();
         if (!title) return;
 
+        const thumbRaw = document.getElementById('f-thumb').value.trim();
         const payload = {
           title: title,
-          thumbnail: document.getElementById('f-thumb').value.trim(),
+          thumbnail: thumbRaw ? (safeHttpUrl(thumbRaw) || thumbRaw) : '',
           status: document.getElementById('f-status').value,
           totalEpisodes: document.getElementById('f-total').value ? Number(document.getElementById('f-total').value) : null,
           year: document.getElementById('f-year').value.trim(),
           notes: document.getElementById('f-notes').value.trim(),
         };
 
+        closeModal();
+
         if (isEdit) {
-          Object.assign(existingDrama, payload, { updatedAt: new Date().toISOString() });
-          closeModal();
-          render();
-          await persistChange('Edit drama: ' + title);
+          applyMutation(
+            function () {
+              const target = findDrama(existingDramaId);
+              if (!target) return false;
+              Object.assign(target, payload, { updatedAt: new Date().toISOString() });
+            },
+            'Edit drama: ' + title
+          );
         } else {
+          const newId = StorageEngine.generateId('drama');
           const newDrama = Object.assign(
             {
-              id: StorageEngine.generateId('drama'),
+              id: newId,
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
               episodes: [],
             },
             payload
           );
-          state.data.dramas.unshift(newDrama);
-          closeModal();
-          navigate('#/drama/' + encodeURIComponent(newDrama.id));
-          await persistChange('Add drama: ' + title);
+          applyMutation(
+            function (data) {
+              data.dramas.unshift(newDrama);
+            },
+            'Add drama: ' + title,
+            { navigateTo: '#/drama/' + encodeURIComponent(newId) }
+          );
         }
       });
     });
@@ -795,13 +938,17 @@
 
   // ---------- Modals: Edit Episode ----------
 
-  function openEpisodeModal(drama, ep, stayOnEpisodePage) {
+  function openEpisodeModal(dramaId, epId) {
+    const found = findEpisode(dramaId, epId);
+    if (!found.drama || !found.ep) return;
+    const ep = found.ep;
+
     const html = `
       <div class="modal-header">
         <h2 id="modal-title">Edit Episode</h2>
         <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
       </div>
-      <form id="ep-form" class="form-stack">
+      <form id="ep-form" class="form-stack" novalidate>
         <div class="field-row">
           <div class="field">
             <label for="ep-num">Episode Number *</label>
@@ -815,13 +962,15 @@
 
         <div class="field">
           <label for="ep-url">Episode Link (URL) *</label>
-          <input type="url" id="ep-url" class="input" required value="${escapeHtml(ep.url)}" placeholder="https://drive.google.com/file/d/..." />
+          <input type="text" inputmode="url" id="ep-url" class="input" required value="${escapeHtml(ep.url)}" placeholder="https://drive.google.com/file/d/..." />
         </div>
 
         <div class="field">
           <label for="ep-note">Note (optional)</label>
           <input type="text" id="ep-note" class="input" value="${escapeHtml(ep.note)}" placeholder="e.g. 1080p Eng Sub, Mirror 2" />
         </div>
+
+        <p id="ep-modal-error" class="quick-add-error" hidden></p>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
@@ -834,21 +983,36 @@
       document.getElementById('modal-close').addEventListener('click', closeModal);
       document.getElementById('modal-cancel').addEventListener('click', closeModal);
 
-      document.getElementById('ep-form').addEventListener('submit', async function (e) {
+      document.getElementById('ep-form').addEventListener('submit', function (e) {
         e.preventDefault();
-        ep.number = Number(document.getElementById('ep-num').value);
-        ep.title = document.getElementById('ep-title').value.trim() || ('Episode ' + ep.number);
-        ep.url = document.getElementById('ep-url').value.trim();
-        ep.note = document.getElementById('ep-note').value.trim();
-        drama.updatedAt = new Date().toISOString();
+        const urlVal = document.getElementById('ep-url').value.trim();
+        const normalizedUrl = safeHttpUrl(urlVal);
+        const errEl = document.getElementById('ep-modal-error');
+
+        if (!normalizedUrl) {
+          errEl.textContent = 'Please enter a valid episode URL.';
+          errEl.hidden = false;
+          return;
+        }
+
+        const nextNum = Number(document.getElementById('ep-num').value);
+        const nextTitle = document.getElementById('ep-title').value.trim() || ('Episode ' + nextNum);
+        const nextNote = document.getElementById('ep-note').value.trim();
+        const dramaTitle = found.drama.title;
 
         closeModal();
-        if (stayOnEpisodePage) {
-          renderEpisodePage(drama.id, ep.id);
-        } else {
-          renderDramaDetail(drama.id);
-        }
-        await persistChange(`Edit ${drama.title} Ep ${ep.number}`);
+        applyMutation(
+          function () {
+            const live = findEpisode(dramaId, epId);
+            if (!live.ep) return false;
+            live.ep.number = nextNum;
+            live.ep.title = nextTitle;
+            live.ep.url = normalizedUrl;
+            live.ep.note = nextNote;
+            live.drama.updatedAt = new Date().toISOString();
+          },
+          `Edit ${dramaTitle} Ep ${nextNum}`
+        );
       });
     });
   }
@@ -869,14 +1033,16 @@
           Connect your phone or laptop so new dramas and episode links commit straight to <code>data/dramas.json</code>. Your Smart TV reads the site publicly — no token needed on the TV.
         </p>
 
+        ${state.lastSyncError ? `<p class="quick-add-error">Last sync error: ${escapeHtml(state.lastSyncError)}</p>` : ''}
+
         <div class="field-row">
           <div class="field">
             <label for="gh-owner">GitHub Username</label>
-            <input type="text" id="gh-owner" class="input" required value="${escapeHtml(cfg.owner)}" placeholder="your-username" />
+            <input type="text" id="gh-owner" class="input" required value="${escapeHtml(cfg.owner)}" placeholder="dave-masorn" />
           </div>
           <div class="field">
             <label for="gh-repo">Repository Name</label>
-            <input type="text" id="gh-repo" class="input" required value="${escapeHtml(cfg.repo)}" placeholder="simD2Wlink" />
+            <input type="text" id="gh-repo" class="input" required value="${escapeHtml(cfg.repo)}" placeholder="dorama" />
           </div>
         </div>
 
@@ -926,6 +1092,7 @@
       if (disconnectBtn) {
         disconnectBtn.addEventListener('click', function () {
           StorageEngine.clearConfig();
+          state.lastSyncError = null;
           updateSyncIndicator();
           closeModal();
           showToast('Disconnected GitHub sync on this device');
@@ -949,9 +1116,9 @@
         try {
           const info = await StorageEngine.testConnection(nextCfg);
           StorageEngine.saveConfig(nextCfg);
+          state.lastSyncError = null;
           updateSyncIndicator();
 
-          // Pull latest from GitHub right away
           const loaded = await StorageEngine.loadData({ forceRemote: true });
           state.data = loaded.data;
           closeModal();
@@ -980,13 +1147,17 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = async function () {
+        reader.onload = function () {
           try {
             const parsed = JSON.parse(String(reader.result || '{}'));
-            state.data = StorageEngine.normalizeData(parsed);
+            const normalized = StorageEngine.normalizeData(parsed);
             closeModal();
-            render();
-            await persistChange('Import dramas.json');
+            applyMutation(
+              function () {
+                state.data = normalized;
+              },
+              'Import dramas.json'
+            );
           } catch {
             showToast('Invalid JSON file', 'error');
           }
@@ -998,8 +1169,11 @@
 
   // ---------- Router & Init ----------
 
-  function render() {
+  function render(options) {
+    const preserveScroll = options && options.preserveScroll;
+    const scrollY = window.scrollY;
     const route = parseRoute();
+
     if (route.view === 'episode') {
       renderEpisodePage(route.dramaId, route.epId);
     } else if (route.view === 'drama') {
@@ -1007,7 +1181,12 @@
     } else {
       renderLibrary();
     }
-    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (preserveScroll) {
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }
 
   btnAddDrama.addEventListener('click', function () {
@@ -1019,11 +1198,15 @@
   });
 
   btnRefresh.addEventListener('click', async function () {
+    if (state.pendingSyncs > 0) {
+      showToast('Please wait — saving in progress…');
+      return;
+    }
     btnRefresh.disabled = true;
     try {
       const loaded = await StorageEngine.loadData({ forceRemote: true });
       state.data = loaded.data;
-      render();
+      render({ preserveScroll: true });
       showToast('Refreshed latest watchlist', 'success');
     } catch (err) {
       showToast('Refresh failed: ' + err.message, 'error');
@@ -1032,7 +1215,9 @@
     }
   });
 
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', function () {
+    render({ preserveScroll: false });
+  });
 
   async function init() {
     updateSyncIndicator();

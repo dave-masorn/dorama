@@ -1,14 +1,16 @@
 /**
- * storage.js — Data persistence & GitHub Contents API sync for simD2Wlink.
+ * storage.js — Rigid data persistence & serialized GitHub Contents API sync for simD2Wlink.
  *
  * Read flow (Smart TV friendly, zero login):
- *   1. If GitHub token is configured on this device, reads live from GitHub API (instant, bypasses CDN cache).
- *   2. Otherwise fetches ./data/dramas.json with a cache-busting query param.
- *   3. Merges with localStorage draft when working locally without a token.
+ *   1. If GitHub token is configured on this device, reads live from GitHub API.
+ *   2. Otherwise, if hosted on GitHub Pages, tries public GitHub Contents API first (instant,
+ *      no 60-second GitHub Pages rebuild delay), falling back to ./data/dramas.json.
+ *   3. Falls back to localStorage draft when working locally without GitHub sync.
  *
  * Write flow (Phone / Laptop):
- *   1. Saves immediately to localStorage.
- *   2. If GitHub token is configured, commits data/dramas.json directly to the repo via GitHub REST API.
+ *   1. Saves immediately and synchronously to localStorage.
+ *   2. If GitHub token is configured, enqueues a serialized commit to GitHub Contents API.
+ *      Rapid consecutive edits are coalesced into ordered commits so SHA conflicts never drop data.
  */
 
 (function (global) {
@@ -19,6 +21,8 @@
   const DEFAULT_FILE_PATH = 'data/dramas.json';
 
   let lastKnownSha = null;
+  let pushInFlight = false;
+  let queuedPush = null; // { data, commitMessage, resolvers: [] }
 
   function inferGitHubPagesRepo() {
     try {
@@ -103,6 +107,11 @@
     return new TextDecoder().decode(bytes);
   }
 
+  function generateId(prefix) {
+    const rand = Math.random().toString(36).slice(2, 8);
+    return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + rand;
+  }
+
   function normalizeData(data) {
     if (!data || typeof data !== 'object' || !Array.isArray(data.dramas)) {
       return {
@@ -143,11 +152,6 @@
     };
   }
 
-  function generateId(prefix) {
-    const rand = Math.random().toString(36).slice(2, 8);
-    return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + rand;
-  }
-
   function readLocalData() {
     try {
       const raw = localStorage.getItem(LOCAL_DATA_KEY);
@@ -166,18 +170,25 @@
     }
   }
 
-  async function fetchFromGitHubApi(cfg) {
+  function buildAuthHeaders(token) {
+    const headers = {
+      Accept: 'application/vnd.github+json',
+    };
+    if (token) {
+      headers.Authorization = 'Bearer ' + token;
+    }
+    return headers;
+  }
+
+  async function fetchFromGitHubApi(cfg, useAuth) {
     const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.filePath}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
     const res = await fetch(url, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: 'Bearer ' + cfg.token,
-      },
+      headers: buildAuthHeaders(useAuth ? cfg.token : ''),
       cache: 'no-store',
     });
 
     if (res.status === 404) {
-      lastKnownSha = null;
+      if (useAuth) lastKnownSha = null;
       return null;
     }
 
@@ -187,7 +198,9 @@
     }
 
     const payload = await res.json();
-    lastKnownSha = payload.sha || null;
+    if (useAuth) {
+      lastKnownSha = payload.sha || null;
+    }
     const text = decodeUtf8Base64(payload.content || '');
     return normalizeData(JSON.parse(text));
   }
@@ -208,10 +221,10 @@
     const cfg = getConfig();
     const localData = readLocalData();
 
-    // 1. If GitHub token is connected, prefer GitHub API (always freshest, no Pages CDN delay)
+    // 1. Authenticated GitHub API (phone/laptop with token) — always live
     if (isGitHubConnected(cfg)) {
       try {
-        const remote = await fetchFromGitHubApi(cfg);
+        const remote = await fetchFromGitHubApi(cfg, true);
         if (remote) {
           writeLocalData(remote);
           return { data: remote, source: 'github' };
@@ -224,7 +237,23 @@
       }
     }
 
-    // 2. Otherwise fetch static data/dramas.json (works on Smart TV & local dev server)
+    // 2. Public GitHub API on GitHub Pages (Smart TV with zero login) — instant, skips 60s CDN lag
+    if (cfg.owner && cfg.repo) {
+      try {
+        const publicRemote = await fetchFromGitHubApi(cfg, false);
+        if (publicRemote) {
+          if (!forceRemote && localData && localData.updatedAt > publicRemote.updatedAt) {
+            return { data: localData, source: 'local' };
+          }
+          writeLocalData(publicRemote);
+          return { data: publicRemote, source: 'github-public' };
+        }
+      } catch {
+        // Fall through to static file (e.g., private repo or rate limit)
+      }
+    }
+
+    // 3. Static data/dramas.json fallback (local dev server or GitHub Pages CDN)
     try {
       const staticData = await fetchStaticJson();
       if (!forceRemote && localData && localData.updatedAt > staticData.updatedAt) {
@@ -232,7 +261,7 @@
       }
       writeLocalData(staticData);
       return { data: staticData, source: 'static' };
-    } catch (err) {
+    } catch {
       if (localData) {
         return { data: localData, source: 'local' };
       }
@@ -242,7 +271,20 @@
     }
   }
 
-  async function pushToGitHub(data, commitMessage) {
+  async function fetchCurrentSha(cfg) {
+    const endpoint = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.filePath}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+    const res = await fetch(endpoint, {
+      headers: buildAuthHeaders(cfg.token),
+      cache: 'no-store',
+    });
+    if (res.ok) {
+      const meta = await res.json();
+      return meta.sha || null;
+    }
+    return null;
+  }
+
+  async function executeSinglePush(data, commitMessage) {
     const cfg = getConfig();
     if (!isGitHubConnected(cfg)) {
       return { synced: false, reason: 'not-configured' };
@@ -261,50 +303,31 @@
 
       return fetch(endpoint, {
         method: 'PUT',
-        headers: {
-          Accept: 'application/vnd.github+json',
-          Authorization: 'Bearer ' + cfg.token,
+        headers: Object.assign(buildAuthHeaders(cfg.token), {
           'Content-Type': 'application/json',
-        },
+        }),
         body: JSON.stringify(body),
       });
     }
 
-    // Ensure we have current SHA
     if (!lastKnownSha) {
       try {
-        const check = await fetch(endpoint + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {
-          headers: {
-            Accept: 'application/vnd.github+json',
-            Authorization: 'Bearer ' + cfg.token,
-          },
-          cache: 'no-store',
-        });
-        if (check.ok) {
-          const meta = await check.json();
-          lastKnownSha = meta.sha || null;
-        }
+        lastKnownSha = await fetchCurrentSha(cfg);
       } catch {
-        // proceed without sha (e.g. creating file for the first time)
+        // creating file for the first time
       }
     }
 
     let res = await attemptPut(lastKnownSha);
 
-    // Retry once on SHA conflict (409)
-    if (res.status === 409) {
-      const check = await fetch(endpoint + '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now(), {
-        headers: {
-          Accept: 'application/vnd.github+json',
-          Authorization: 'Bearer ' + cfg.token,
-        },
-        cache: 'no-store',
-      });
-      if (check.ok) {
-        const meta = await check.json();
-        lastKnownSha = meta.sha || null;
-        res = await attemptPut(lastKnownSha);
+    // Retry up to 2 times on SHA mismatch (409 Conflict or 422 Unprocessable Entity)
+    for (let attempt = 0; attempt < 2 && (res.status === 409 || res.status === 422); attempt++) {
+      try {
+        lastKnownSha = await fetchCurrentSha(cfg);
+      } catch {
+        break;
       }
+      res = await attemptPut(lastKnownSha);
     }
 
     if (!res.ok) {
@@ -319,13 +342,53 @@
     return { synced: true };
   }
 
+  /**
+   * Serializes GitHub commits so rapid consecutive edits never race.
+   * If multiple edits arrive while a push is in flight, they coalesce into one follow-up push
+   * carrying the latest snapshot.
+   */
+  function enqueueGitHubPush(data, commitMessage) {
+    return new Promise(function (resolve, reject) {
+      if (queuedPush) {
+        queuedPush.data = data;
+        queuedPush.commitMessage = commitMessage;
+        queuedPush.resolvers.push({ resolve, reject });
+      } else {
+        queuedPush = {
+          data: data,
+          commitMessage: commitMessage,
+          resolvers: [{ resolve, reject }],
+        };
+      }
+      drainPushQueue();
+    });
+  }
+
+  async function drainPushQueue() {
+    if (pushInFlight || !queuedPush) return;
+    pushInFlight = true;
+
+    while (queuedPush) {
+      const batch = queuedPush;
+      queuedPush = null;
+      try {
+        const result = await executeSinglePush(batch.data, batch.commitMessage);
+        batch.resolvers.forEach(function (r) { r.resolve(result); });
+      } catch (err) {
+        batch.resolvers.forEach(function (r) { r.reject(err); });
+      }
+    }
+
+    pushInFlight = false;
+  }
+
   async function saveData(data, commitMessage) {
     const clean = normalizeData(data);
     clean.updatedAt = new Date().toISOString();
     writeLocalData(clean);
 
     if (isGitHubConnected()) {
-      const res = await pushToGitHub(clean, commitMessage);
+      const res = await enqueueGitHubPush(clean, commitMessage);
       return { data: clean, synced: res.synced };
     }
     return { data: clean, synced: false };
@@ -334,10 +397,7 @@
   async function testConnection(cfg) {
     const endpoint = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
     const res = await fetch(endpoint, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: 'Bearer ' + cfg.token,
-      },
+      headers: buildAuthHeaders(cfg.token),
       cache: 'no-store',
     });
     if (!res.ok) {
@@ -359,7 +419,6 @@
     isGitHubConnected: isGitHubConnected,
     loadData: loadData,
     saveData: saveData,
-    pushToGitHub: pushToGitHub,
     testConnection: testConnection,
     normalizeData: normalizeData,
     generateId: generateId,
