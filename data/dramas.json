@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:18:01.324Z",
+  "updatedAt": "2026-11-30T16:18:51.928Z",
   "dramas": [
     {
       "id": "gift",
@@ -8,10 +8,10 @@
       "status": "watching",
       "thumbnail": "https://a.ltrbxd.com/resized/film-poster/1/6/0/0/7/2/0/1600720-gift-2026-0-600-0-900-crop.jpg?v=a86fe48ef5",
       "year": "",
-      "totalEpisodes": null,
+      "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T16:17:17.941Z",
-      "updatedAt": "2026-11-30T16:18:01.312Z",
+      "updatedAt": "2026-11-30T16:18:51.920Z",
       "episodes": [
         {
           "id": "1",
