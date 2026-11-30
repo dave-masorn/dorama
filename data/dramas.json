@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:05:32.817Z",
+  "updatedAt": "2026-11-30T16:06:07.207Z",
   "dramas": [
     {
       "id": "themis",
@@ -8,10 +8,10 @@
       "status": "watching",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkIJOgdgiysjyKJ4hxluq0Q2C8SvnptFa3e2XpKTtifczXIMPYJZ1SVPPb&s=10",
       "year": "2026",
-      "totalEpisodes": 16,
+      "totalEpisodes": 8,
       "notes": "Example entry — edit or delete this and add your own dramas.",
       "createdAt": "2026-11-30T15:30:00.000Z",
-      "updatedAt": "2026-11-30T16:05:32.810Z",
+      "updatedAt": "2026-11-30T16:06:07.198Z",
       "episodes": [
         {
           "id": "1",
