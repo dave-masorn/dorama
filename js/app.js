@@ -47,11 +47,12 @@
   }
 
   function safeHttpUrl(raw) {
-    const parsed = EmbedEngine.parseUrl(raw);
-    if (!parsed) return '';
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
-    return parsed.href;
+    const extracted = EmbedEngine.extractInput(raw);
+    return extracted ? extracted.url : '';
+  }
+
+  function parseLinkInput(raw) {
+    return EmbedEngine.extractInput(raw);
   }
 
   function getMonogram(title) {
@@ -478,8 +479,8 @@
       `
       : '<div class="episode-list">' + episodes.map(function (ep) {
           const servers = getEpisodeServers(ep);
-          const primaryUrl = servers[0] ? servers[0].url : ep.url;
-          const info = EmbedEngine.resolveEmbed(primaryUrl);
+          const primarySrv = servers[0] || { url: ep.url, forceEmbed: false };
+          const info = EmbedEngine.resolveEmbed(primarySrv.url, { forceEmbed: primarySrv.forceEmbed });
           const providerClass = info.embeddable ? 'provider-embed' : 'provider-external';
           const providerText = info.embeddable ? `${info.provider} · Embed` : `${info.provider} · Link`;
           const serverCountHtml = servers.length > 1
@@ -587,7 +588,7 @@
         <section class="quick-add-box" aria-label="Quick add episode link">
           <div class="quick-add-title">
             <span>Add Episode Link</span>
-            <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, or any URL</span>
+            <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, URL, or &lt;iframe&gt;</span>
           </div>
           <form id="quick-add-form" class="quick-add-form" novalidate>
             <input
@@ -606,8 +607,8 @@
               inputmode="url"
               id="quick-ep-url"
               class="input"
-              placeholder="https://drive.google.com/file/d/..."
-              aria-label="Episode link URL"
+              placeholder="Paste URL or <iframe> embed code..."
+              aria-label="Episode link URL or iframe"
               autocomplete="off"
               required
             />
@@ -695,17 +696,17 @@
         quickError.textContent = '';
         const val = quickUrlInput.value.trim();
         if (!val) {
-          quickHint.textContent = 'Paste Google Drive, Bilibili, YouTube, or any URL';
+          quickHint.textContent = 'Paste Google Drive, Bilibili, YouTube, URL, or <iframe>';
           quickHint.style.color = 'var(--color-ink-subtle)';
           return;
         }
-        const normalized = safeHttpUrl(val);
-        if (!normalized) {
-          quickHint.textContent = 'Enter a valid web link (e.g. https://...)';
+        const parsed = parseLinkInput(val);
+        if (!parsed) {
+          quickHint.textContent = 'Enter a valid URL or <iframe> embed code';
           quickHint.style.color = 'var(--color-danger)';
           return;
         }
-        const info = EmbedEngine.resolveEmbed(normalized);
+        const info = EmbedEngine.resolveEmbed(parsed.url, { forceEmbed: parsed.fromIframe });
         if (info.embeddable) {
           quickHint.textContent = `Detected: ${info.provider} (embedded player)`;
           quickHint.style.color = 'var(--color-embed)';
@@ -724,10 +725,10 @@
       quickForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const rawUrl = quickUrlInput.value.trim();
-        const normalizedUrl = safeHttpUrl(rawUrl);
+        const parsedInput = parseLinkInput(rawUrl);
 
-        if (!rawUrl || !normalizedUrl) {
-          quickError.textContent = 'Please paste a valid episode URL (e.g. https://drive.google.com/...).';
+        if (!rawUrl || !parsedInput) {
+          quickError.textContent = 'Please paste a valid episode URL or <iframe> code.';
           quickError.hidden = false;
           quickUrlInput.focus();
           return;
@@ -758,12 +759,13 @@
           id: newEpId,
           number: epNumber,
           title: 'Episode ' + epNumber,
-          url: normalizedUrl,
+          url: parsedInput.url,
           servers: [
             {
               id: StorageEngine.generateId('srv'),
               label: 'Server 1',
-              url: normalizedUrl,
+              url: parsedInput.url,
+              forceEmbed: parsedInput.fromIframe,
             },
           ],
           note: '',
@@ -865,13 +867,13 @@
     if (activeIdx < 0 || activeIdx >= servers.length) activeIdx = 0;
     state.activeServerByEp[epKey] = activeIdx;
 
-    const activeServer = servers[activeIdx] || { id: 'srv-1', label: 'Server 1', url: ep.url || '' };
-    const embed = EmbedEngine.resolveEmbed(activeServer.url);
+    const activeServer = servers[activeIdx] || { id: 'srv-1', label: 'Server 1', url: ep.url || '', forceEmbed: false };
+    const embed = EmbedEngine.resolveEmbed(activeServer.url, { forceEmbed: activeServer.forceEmbed });
     const safeRawUrl = safeHttpUrl(embed.rawUrl || activeServer.url);
     const safeEmbedUrl = embed.embedUrl ? safeHttpUrl(embed.embedUrl) : '';
 
     const serverTabsHtml = servers.map(function (srv, idx) {
-      const srvEmbed = EmbedEngine.resolveEmbed(srv.url);
+      const srvEmbed = EmbedEngine.resolveEmbed(srv.url, { forceEmbed: srv.forceEmbed });
       const isActive = idx === activeIdx ? ' is-active' : '';
       return `
         <button type="button" class="server-tab${isActive}" data-server-idx="${idx}">
@@ -1216,9 +1218,9 @@
       </div>
       <form id="add-server-form" class="form-stack" novalidate>
         <div class="field">
-          <label for="srv-url">Server Link (URL) *</label>
-          <input type="text" inputmode="url" id="srv-url" class="input" required placeholder="https://drive.google.com/file/d/... or Bilibili, OK.ru..." autocomplete="off" />
-          <p class="field-hint" id="srv-detect-hint">Paste any mirror or backup link for this episode.</p>
+          <label for="srv-url">Server Link (URL or &lt;iframe&gt;) *</label>
+          <input type="text" inputmode="url" id="srv-url" class="input" required placeholder="Paste URL or <iframe> embed code..." autocomplete="off" />
+          <p class="field-hint" id="srv-detect-hint">Paste any mirror URL or &lt;iframe&gt; tag for this episode.</p>
         </div>
 
         <div class="field">
@@ -1248,17 +1250,17 @@
         errEl.hidden = true;
         const val = urlInput.value.trim();
         if (!val) {
-          hintEl.textContent = 'Paste any mirror or backup link for this episode.';
+          hintEl.textContent = 'Paste any mirror URL or <iframe> tag for this episode.';
           hintEl.style.color = 'var(--color-ink-subtle)';
           return;
         }
-        const normalized = safeHttpUrl(val);
-        if (!normalized) {
-          hintEl.textContent = 'Enter a valid web link (e.g. https://...)';
+        const parsed = parseLinkInput(val);
+        if (!parsed) {
+          hintEl.textContent = 'Enter a valid URL or <iframe> embed code';
           hintEl.style.color = 'var(--color-danger)';
           return;
         }
-        const info = EmbedEngine.resolveEmbed(normalized);
+        const info = EmbedEngine.resolveEmbed(parsed.url, { forceEmbed: parsed.fromIframe });
         hintEl.textContent = info.embeddable
           ? `Detected: ${info.provider} (embedded player)`
           : `Detected: ${info.provider} (raw link)`;
@@ -1267,9 +1269,9 @@
 
       document.getElementById('add-server-form').addEventListener('submit', function (e) {
         e.preventDefault();
-        const normalizedUrl = safeHttpUrl(urlInput.value.trim());
-        if (!normalizedUrl) {
-          errEl.textContent = 'Please paste a valid server URL.';
+        const parsed = parseLinkInput(urlInput.value.trim());
+        if (!parsed) {
+          errEl.textContent = 'Please paste a valid server URL or <iframe> code.';
           errEl.hidden = false;
           urlInput.focus();
           return;
@@ -1289,7 +1291,8 @@
             list.push({
               id: StorageEngine.generateId('srv'),
               label: label,
-              url: normalizedUrl,
+              url: parsed.url,
+              forceEmbed: parsed.fromIframe,
             });
             live.ep.servers = list;
             live.ep.url = list[0].url;
@@ -1310,10 +1313,10 @@
     if (!found.drama || !found.ep) return;
     const ep = found.ep;
     let draftServers = getEpisodeServers(ep).map(function (s) {
-      return { id: s.id, label: s.label, url: s.url };
+      return { id: s.id, label: s.label, url: s.url, forceEmbed: Boolean(s.forceEmbed) };
     });
     if (draftServers.length === 0) {
-      draftServers.push({ id: StorageEngine.generateId('srv'), label: 'Server 1', url: '' });
+      draftServers.push({ id: StorageEngine.generateId('srv'), label: 'Server 1', url: '', forceEmbed: false });
     }
 
     const html = `
@@ -1436,16 +1439,17 @@
         const cleanedServers = [];
         for (let i = 0; i < draftServers.length; i++) {
           const rawUrl = draftServers[i].url.trim();
-          const normalizedUrl = safeHttpUrl(rawUrl);
-          if (!normalizedUrl) {
-            errEl.textContent = `Please enter a valid URL for ${draftServers[i].label || ('Server ' + (i + 1))}.`;
+          const parsed = parseLinkInput(rawUrl);
+          if (!parsed) {
+            errEl.textContent = `Please enter a valid URL or <iframe> for ${draftServers[i].label || ('Server ' + (i + 1))}.`;
             errEl.hidden = false;
             return;
           }
           cleanedServers.push({
             id: draftServers[i].id || StorageEngine.generateId('srv'),
             label: draftServers[i].label.trim() || ('Server ' + (i + 1)),
-            url: normalizedUrl,
+            url: parsed.url,
+            forceEmbed: Boolean(parsed.fromIframe || draftServers[i].forceEmbed),
           });
         }
 

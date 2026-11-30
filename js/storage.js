@@ -146,6 +146,7 @@
                         id: String(s.id || generateId('srv')),
                         label: String(s.label || ('Server ' + (sIdx + 1))),
                         url: String(s.url || '').trim(),
+                        forceEmbed: Boolean(s.forceEmbed),
                       };
                     });
                 }

@@ -7,10 +7,62 @@
 (function (global) {
   'use strict';
 
+  function extractIframeSrc(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (!/<iframe\b/i.test(trimmed)) return null;
+
+    // Try standalone src first, then common lazy-load attributes (data-src, data-wpfc-original-src, data-lazy-src)
+    const attrs = ['src', 'data-src', 'data-wpfc-original-src', 'data-lazy-src'];
+    for (let i = 0; i < attrs.length; i++) {
+      const attr = attrs[i];
+      const re = new RegExp('(?:^|\\s)' + attr + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i');
+      const m = trimmed.match(re);
+      if (m) {
+        const candidate = (m[1] || m[2] || m[3] || '').trim();
+        if (candidate && candidate.toLowerCase() !== 'about:blank') {
+          return candidate;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Parses either a direct URL or an <iframe ...> HTML snippet.
+   * @param {string} raw
+   * @returns {{ url: string, fromIframe: boolean } | null}
+   */
+  function extractInput(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+
+    const iframeSrc = extractIframeSrc(trimmed);
+    if (iframeSrc) {
+      const parsed = parseUrl(iframeSrc);
+      if (parsed && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+        return { url: parsed.href, fromIframe: true };
+      }
+      return null;
+    }
+
+    const parsed = parseUrl(trimmed);
+    if (parsed && (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname && parsed.hostname.includes('.')) {
+      return { url: parsed.href, fromIframe: false };
+    }
+    return null;
+  }
+
   function parseUrl(raw) {
     if (!raw || typeof raw !== 'string') return null;
     const trimmed = raw.trim();
     if (!trimmed) return null;
+    if (/<iframe\b/i.test(trimmed)) {
+      const src = extractIframeSrc(trimmed);
+      if (!src) return null;
+      return parseUrl(src);
+    }
     try {
       return new URL(trimmed);
     } catch {
@@ -23,19 +75,26 @@
   }
 
   /**
-   * Resolves a raw URL into embed metadata.
+   * Resolves a raw URL (or <iframe> snippet) into embed metadata.
    * @param {string} rawUrl
+   * @param {{ forceEmbed?: boolean }} [options]
    * @returns {{
    *   rawUrl: string,
    *   provider: string,
    *   embeddable: boolean,
    *   embedType: 'iframe' | 'video' | 'none',
    *   embedUrl: string | null,
-   *   note: string | null
+   *   note: string | null,
+   *   fromIframe: boolean
    * }}
    */
-  function resolveEmbed(rawUrl) {
-    const parsed = parseUrl(rawUrl);
+  function resolveEmbed(rawUrl, options) {
+    const opts = options || {};
+    const extracted = extractInput(rawUrl);
+    const fromIframe = Boolean(extracted && extracted.fromIframe);
+    const forceEmbed = Boolean(opts.forceEmbed || fromIframe);
+    const parsed = extracted ? parseUrl(extracted.url) : parseUrl(rawUrl);
+
     if (!parsed) {
       return {
         rawUrl: (rawUrl || '').trim(),
@@ -44,6 +103,7 @@
         embedType: 'none',
         embedUrl: null,
         note: null,
+        fromIframe: fromIframe,
       };
     }
 
@@ -214,15 +274,16 @@
       };
     }
 
-    // 8. Generic embed URLs (explicit /embed/ or /e/ or /preview paths from stream hosts)
-    if (/\/(embed|videoembed|player)\//i.test(path)) {
+    // 8. Generic embed URLs or explicit <iframe> embeds
+    if (forceEmbed || /\/(embed|videoembed|player)\//i.test(path)) {
       return {
         rawUrl: normalizedRaw,
-        provider: host,
+        provider: forceEmbed ? ('iFrame · ' + host) : host,
         embeddable: true,
         embedType: 'iframe',
         embedUrl: normalizedRaw,
-        note: 'Embedded directly from source URL.',
+        note: forceEmbed ? 'Embedded from iFrame source.' : 'Embedded directly from source URL.',
+        fromIframe: fromIframe,
       };
     }
 
@@ -234,11 +295,13 @@
       embedType: 'none',
       embedUrl: null,
       note: null,
+      fromIframe: false,
     };
   }
 
   global.EmbedEngine = {
     resolveEmbed: resolveEmbed,
+    extractInput: extractInput,
     parseUrl: parseUrl,
   };
 })(window);
