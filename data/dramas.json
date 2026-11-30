@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T16:49:53.411Z",
+  "updatedAt": "2026-11-30T16:55:11.061Z",
   "dramas": [
+    {
+      "id": "yakitate-japan",
+      "title": "แชมเปี้ยนเจปัง สูตรดังเขย่าโลก (Yakitate!! Japan)",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ71p0Xv8QY3xbU3Eh3Qmua2n-ryKA74IljUXS9empf0uhLuTKDye1YYpQ&s=10",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "Anime",
+      "createdAt": "2026-11-30T16:55:11.060Z",
+      "updatedAt": "2026-11-30T16:55:11.060Z",
+      "episodes": []
+    },
     {
       "id": "analog-nurse",
       "title": "Analog Nurse",
