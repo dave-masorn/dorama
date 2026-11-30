@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:13:44.552Z",
+  "updatedAt": "2026-11-30T17:14:12.730Z",
   "dramas": [
     {
       "id": "reply-1988",
@@ -12,7 +12,7 @@
       "totalEpisodes": 20,
       "notes": "K-Drama",
       "createdAt": "2026-11-30T17:13:23.370Z",
-      "updatedAt": "2026-11-30T17:13:44.541Z",
+      "updatedAt": "2026-11-30T17:14:12.724Z",
       "episodes": [
         {
           "id": "1",
@@ -29,6 +29,22 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-11-30T17:13:44.541Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://www.bilibili.tv/th/video/2045601867",
+          "servers": [
+            {
+              "id": "srv-mx3j2g6s-hmi90f",
+              "label": "Server 1",
+              "url": "https://www.bilibili.tv/th/video/2045601867"
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-11-30T17:14:12.724Z"
         }
       ]
     },
