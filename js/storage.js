@@ -133,6 +133,7 @@
           status: ['watching', 'watched', 'plan'].includes(d.status) ? d.status : 'watching',
           seriesStatus: ['auto', 'on_hold', 'abandoned', 'discontinued', 'completed'].includes(d.seriesStatus) ? d.seriesStatus : 'auto',
           thumbnail: String(d.thumbnail || ''),
+          externalUrl: String(d.externalUrl || '').trim(),
           year: String(d.year || ''),
           totalEpisodes: d.totalEpisodes ? Number(d.totalEpisodes) : null,
           notes: String(d.notes || ''),

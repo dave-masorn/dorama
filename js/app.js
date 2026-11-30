@@ -336,6 +336,46 @@
     `;
   }
 
+  function resolveExternalSite(rawUrl) {
+    const safeUrl = safeHttpUrl(rawUrl);
+    if (!safeUrl) return null;
+    const parsed = EmbedEngine.parseUrl(safeUrl);
+    const host = parsed ? parsed.hostname.replace(/^www\./i, '').toLowerCase() : '';
+
+    // Auto-match against user's Quick Apps by hostname
+    const shortcuts = state.data.shortcuts || [];
+    const matched = shortcuts.find(function (sc) {
+      const scParsed = EmbedEngine.parseUrl(sc.url);
+      if (!scParsed) return false;
+      const scHost = scParsed.hostname.replace(/^www\./i, '').toLowerCase();
+      return scHost === host || host.endsWith('.' + scHost) || scHost.endsWith('.' + host);
+    });
+
+    if (matched) {
+      const customIcon = safeHttpUrl(matched.icon);
+      const favIcon = !customIcon ? getFaviconUrl(safeUrl) : '';
+      return {
+        url: safeUrl,
+        name: matched.name,
+        host: host,
+        icon: customIcon || favIcon,
+        isFavicon: !customIcon && Boolean(favIcon),
+        matchedApp: true,
+      };
+    }
+
+    const favIcon = getFaviconUrl(safeUrl);
+    const cleanName = host ? host.split('.')[0].toUpperCase() : 'Website';
+    return {
+      url: safeUrl,
+      name: cleanName,
+      host: host,
+      icon: favIcon,
+      isFavicon: Boolean(favIcon),
+      matchedApp: false,
+    };
+  }
+
   function renderLibrary() {
     const dramas = state.data.dramas || [];
     const counts = {
@@ -393,9 +433,10 @@
       gridHtml = '<div class="drama-grid">' + pageItems.map(function (d) {
         const epCount = (d.episodes || []).length;
         const watchedCount = (d.episodes || []).filter(function (e) { return e.watched; }).length;
+        const extSite = d.externalUrl ? resolveExternalSite(d.externalUrl) : null;
         const progressText = d.totalEpisodes
           ? `${epCount}/${d.totalEpisodes} ep`
-          : `${epCount} ${epCount === 1 ? 'link' : 'links'}`;
+          : (epCount === 0 && extSite ? `On ${extSite.name}` : `${epCount} ${epCount === 1 ? 'link' : 'links'}`);
         const watchedText = watchedCount > 0 ? `${watchedCount} done` : (d.year || '');
 
         return `
@@ -514,9 +555,32 @@
     const completed = isSeriesComplete(drama);
     const seriesInfo = getSeriesStatusInfo(drama);
     const seriesMode = drama.seriesStatus || 'auto';
+    const extSite = drama.externalUrl ? resolveExternalSite(drama.externalUrl) : null;
     const maxAttr = drama.totalEpisodes ? ` max="${escapeHtml(drama.totalEpisodes)}"` : '';
     const highlightId = state.highlightEpId;
     state.highlightEpId = null;
+
+    let externalBannerHtml = '';
+    if (extSite) {
+      const iconInner = extSite.icon
+        ? `<img src="${escapeHtml(extSite.icon)}" alt="${escapeHtml(extSite.name)}" class="${extSite.isFavicon ? 'is-favicon' : ''}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><span class="watch-external-monogram" style="display:none;">${escapeHtml(getMonogram(extSite.name))}</span>`
+        : `<span class="watch-external-monogram">${escapeHtml(getMonogram(extSite.name))}</span>`;
+
+      externalBannerHtml = `
+        <a href="${escapeHtml(extSite.url)}" target="_blank" rel="noopener noreferrer" class="watch-external-banner">
+          <div class="watch-external-left">
+            <div class="watch-external-icon">${iconInner}</div>
+            <div class="watch-external-copy">
+              <span class="watch-external-title">Watch on ${escapeHtml(extSite.name)}</span>
+              <span class="watch-external-sub">${escapeHtml(extSite.host)} · Opens in new tab</span>
+            </div>
+          </div>
+          <span class="watch-external-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </span>
+        </a>
+      `;
+    }
 
     const episodesHtml = episodes.length === 0
       ? `
@@ -621,6 +685,7 @@
             <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-drama">Edit Details</button>
             <button type="button" class="btn btn-danger btn-sm" id="btn-delete-drama">Delete</button>
           </div>
+          ${externalBannerHtml}
         </div>
       </section>
 
@@ -1122,6 +1187,7 @@
       status: 'watching',
       seriesStatus: 'auto',
       thumbnail: '',
+      externalUrl: '',
       year: '',
       totalEpisodes: '',
       notes: '',
@@ -1180,6 +1246,12 @@
         </div>
 
         <div class="field">
+          <label for="f-external-url">External Watch URL (optional)</label>
+          <input type="text" inputmode="url" id="f-external-url" class="input" value="${escapeHtml(d.externalUrl || '')}" placeholder="https://123hd.../drama-page (creates a 'Watch on' banner)" autocomplete="off" />
+          <p class="field-hint" id="f-external-hint">For series watched on another site. Automatically matches your Quick Apps icon &amp; name.</p>
+        </div>
+
+        <div class="field">
           <label for="f-notes">Short Note (optional)</label>
           <input type="text" id="f-notes" class="input" value="${escapeHtml(d.notes)}" placeholder="Subbed, K-drama..." />
         </div>
@@ -1197,6 +1269,29 @@
 
       const thumbInput = document.getElementById('f-thumb');
       const previewBox = document.getElementById('f-thumb-preview');
+      const extUrlInput = document.getElementById('f-external-url');
+      const extHint = document.getElementById('f-external-hint');
+
+      function updateExtHint() {
+        const val = extUrlInput.value.trim();
+        if (!val) {
+          extHint.textContent = 'For series watched on another site. Automatically matches your Quick Apps icon & name.';
+          extHint.style.color = 'var(--color-ink-subtle)';
+          return;
+        }
+        const site = resolveExternalSite(val);
+        if (!site) {
+          extHint.textContent = 'Enter a valid website URL (e.g. https://...)';
+          extHint.style.color = 'var(--color-danger)';
+          return;
+        }
+        extHint.textContent = site.matchedApp
+          ? `Matched Quick App: Watch on ${site.name}`
+          : `Will show banner: Watch on ${site.name} (${site.host})`;
+        extHint.style.color = 'var(--color-accent)';
+      }
+      updateExtHint();
+      extUrlInput.addEventListener('input', updateExtHint);
 
       function updatePreview() {
         const url = safeHttpUrl(thumbInput.value);
@@ -1225,9 +1320,11 @@
         if (!title) return;
 
         const thumbRaw = document.getElementById('f-thumb').value.trim();
+        const extRaw = document.getElementById('f-external-url').value.trim();
         const payload = {
           title: title,
           thumbnail: thumbRaw ? (safeHttpUrl(thumbRaw) || thumbRaw) : '',
+          externalUrl: extRaw ? (safeHttpUrl(extRaw) || '') : '',
           status: document.getElementById('f-status').value,
           seriesStatus: document.getElementById('f-series-status').value,
           totalEpisodes: document.getElementById('f-total').value ? Number(document.getElementById('f-total').value) : null,
