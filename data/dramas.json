@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:30:39.853Z",
+  "updatedAt": "2026-12-01T16:30:53.507Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,7 +13,7 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:30:39.846Z",
+      "updatedAt": "2026-12-01T16:30:53.502Z",
       "episodes": [
         {
           "id": "1",
@@ -31,23 +31,6 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-01T16:27:40.576Z"
-        },
-        {
-          "id": "2",
-          "number": 2,
-          "title": "Episode 2",
-          "url": "https://getplay-cdn.com/api/stream/ed731a765066c49f0c15c3dc7c72c6d0163bd8c33475f838203c8cf1b66a3781/index.m3u8?token=b044c03f08fa51a23fe31afb5697f0285b1b75475d28fec16d068839c04936ae&expires=1796148676&parent=wow-drama.com&sid=06ff8f40",
-          "servers": [
-            {
-              "id": "srv-mx4wyaqu-j5d6qc",
-              "label": "Server 1",
-              "url": "https://getplay-cdn.com/api/stream/ed731a765066c49f0c15c3dc7c72c6d0163bd8c33475f838203c8cf1b66a3781/index.m3u8?token=b044c03f08fa51a23fe31afb5697f0285b1b75475d28fec16d068839c04936ae&expires=1796148676&parent=wow-drama.com&sid=06ff8f40",
-              "forceEmbed": false
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-01T16:30:39.846Z"
         }
       ]
     },
