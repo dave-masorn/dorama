@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:08:48.931Z",
+  "updatedAt": "2026-12-01T16:09:16.762Z",
   "dramas": [
     {
       "id": "lost10",
       "title": "LOST10",
       "status": "watching",
-      "seriesStatus": "auto",
+      "seriesStatus": "completed",
       "thumbnail": "https://m.media-amazon.com/images/M/MV5BNWZiOWIwMTItMmQ1Yy00NGIyLWFmNGEtYWIwMDJlMDg1Yjk4XkEyXkFqcGc@._V1_.jpg",
       "externalUrl": "https://wow-drama.com/lost10-2026/",
       "year": "2026",
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:08:48.924Z",
+      "updatedAt": "2026-12-01T16:09:16.758Z",
       "episodes": []
     },
     {
