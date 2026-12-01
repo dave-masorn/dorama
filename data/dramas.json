@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:22:50.826Z",
+  "updatedAt": "2026-12-01T16:26:47.611Z",
   "dramas": [
     {
       "id": "lost10",
@@ -954,6 +954,12 @@
       "id": "app-mx3k1lg6-ihloeg",
       "name": "123HD",
       "url": "https://www.123-hdc.com/",
+      "icon": ""
+    },
+    {
+      "id": "app-mx4wtbjg-v760h9",
+      "name": "SeriesDays",
+      "url": "https://seriesdays.com/",
       "icon": ""
     }
   ]
