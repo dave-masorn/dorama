@@ -1712,6 +1712,38 @@ h1, h2, h3, h4 {
   }
 }
 
+.pair-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+}
+
+.pair-qr-box[hidden] {
+  display: none;
+}
+
+.pair-qr-svg {
+  width: 210px;
+  height: 210px;
+  background: #ffffff;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pair-qr-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

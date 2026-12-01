@@ -43,6 +43,100 @@
 
   let activeHls = null;
   let hlsScriptPromise = null;
+  let qrScriptPromise = null;
+
+  function loadQrLib() {
+    if (typeof window.qrcode === 'function') return Promise.resolve(window.qrcode);
+    if (qrScriptPromise) return qrScriptPromise;
+    qrScriptPromise = new Promise(function (resolve, reject) {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+      script.async = true;
+      script.onload = function () {
+        if (typeof window.qrcode === 'function') resolve(window.qrcode);
+        else reject(new Error('QR library failed to initialize'));
+      };
+      script.onerror = function () {
+        qrScriptPromise = null;
+        reject(new Error('Could not load QR generator library'));
+      };
+      document.head.appendChild(script);
+    });
+    return qrScriptPromise;
+  }
+
+  function encodePairPayload(cfg) {
+    const json = JSON.stringify({
+      o: cfg.owner,
+      r: cfg.repo,
+      b: cfg.branch || 'main',
+      t: cfg.token,
+    });
+    const bytes = new TextEncoder().encode(json);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodePairPayload(encoded) {
+    if (!encoded) return null;
+    try {
+      let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!parsed || !parsed.o || !parsed.r || !parsed.t) return null;
+      return {
+        owner: String(parsed.o).trim(),
+        repo: String(parsed.r).trim(),
+        branch: String(parsed.b || 'main').trim() || 'main',
+        token: String(parsed.t).trim(),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function buildPairUrl(cfg) {
+    const base = window.location.origin + window.location.pathname + window.location.search;
+    return base + '#/pair/' + encodePairPayload(cfg);
+  }
+
+  async function consumePairHash() {
+    const hash = window.location.hash || '';
+    const m = hash.match(/^#\/pair\/([A-Za-z0-9_-]+)/);
+    if (!m) return false;
+
+    const cfg = decodePairPayload(m[1]);
+    const cleanUrl = window.location.pathname + window.location.search + '#/';
+    try {
+      window.history.replaceState(null, '', cleanUrl);
+    } catch {
+      window.location.hash = '#/';
+    }
+
+    if (!cfg) {
+      showToast('Invalid Pair TV link', 'error');
+      return false;
+    }
+
+    StorageEngine.saveConfig(cfg);
+    state.lastSyncError = null;
+    updateSyncIndicator();
+
+    try {
+      const loaded = await StorageEngine.loadData({ forceRemote: true });
+      state.data = loaded.data;
+      showToast('Paired with ' + cfg.owner + '/' + cfg.repo, 'success');
+    } catch (err) {
+      state.lastSyncError = err.message;
+      updateSyncIndicator();
+      showToast('Paired, but sync check failed: ' + err.message, 'error');
+    }
+    return true;
+  }
 
   function destroyActiveHls() {
     if (activeHls) {
@@ -1814,6 +1908,22 @@
           <button type="submit" class="btn btn-primary" id="btn-gh-save">Save &amp; Test</button>
         </div>
 
+        ${connected ? `
+          <div class="divider-row">
+            <span class="field-hint">Pair TV / Device</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-pair-link">Copy Pair Link</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-pair-qr">Show QR Code</button>
+            </div>
+          </div>
+          <div id="pair-qr-box" class="pair-qr-box" hidden>
+            <div id="pair-qr-svg" class="pair-qr-svg"></div>
+            <p class="field-hint" style="text-align: center; margin: 0;">
+              Generated locally in your browser (never sent to any server). Treat this link/QR like a password — opening it on another device saves Sync and clears the token from the URL bar immediately.
+            </p>
+          </div>
+        ` : ''}
+
         <div class="divider-row">
           <span class="field-hint">Manual Backup</span>
           <div style="display: flex; gap: 8px;">
@@ -1841,6 +1951,52 @@
           updateSyncIndicator();
           closeModal();
           showToast('Disconnected GitHub sync on this device');
+        });
+      }
+
+      const copyPairBtn = document.getElementById('btn-copy-pair-link');
+      if (copyPairBtn) {
+        copyPairBtn.addEventListener('click', async function () {
+          const currentCfg = StorageEngine.getConfig();
+          if (!StorageEngine.isGitHubConnected(currentCfg)) return;
+          const pairUrl = buildPairUrl(currentCfg);
+          try {
+            await navigator.clipboard.writeText(pairUrl);
+            showToast('Pair link copied — open it on your TV or device', 'success');
+          } catch {
+            window.prompt('Copy this Pair TV link:', pairUrl);
+          }
+        });
+      }
+
+      const toggleQrBtn = document.getElementById('btn-toggle-pair-qr');
+      const pairQrBox = document.getElementById('pair-qr-box');
+      const pairQrSvg = document.getElementById('pair-qr-svg');
+      if (toggleQrBtn && pairQrBox && pairQrSvg) {
+        toggleQrBtn.addEventListener('click', async function () {
+          if (!pairQrBox.hidden) {
+            pairQrBox.hidden = true;
+            toggleQrBtn.textContent = 'Show QR Code';
+            return;
+          }
+          const currentCfg = StorageEngine.getConfig();
+          if (!StorageEngine.isGitHubConnected(currentCfg)) return;
+          toggleQrBtn.disabled = true;
+          toggleQrBtn.textContent = 'Generating…';
+          try {
+            const qrcode = await loadQrLib();
+            const qr = qrcode(0, 'L');
+            qr.addData(buildPairUrl(currentCfg));
+            qr.make();
+            pairQrSvg.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+            pairQrBox.hidden = false;
+            toggleQrBtn.textContent = 'Hide QR Code';
+          } catch (err) {
+            showToast(err.message || 'Could not generate QR code', 'error');
+            toggleQrBtn.textContent = 'Show QR Code';
+          } finally {
+            toggleQrBtn.disabled = false;
+          }
         });
       }
 
@@ -2196,20 +2352,26 @@
     }
   });
 
-  window.addEventListener('hashchange', function () {
+  window.addEventListener('hashchange', async function () {
+    if (/^#\/pair\//.test(window.location.hash || '')) {
+      await consumePairHash();
+    }
     render({ preserveScroll: false });
   });
 
   async function init() {
+    const paired = await consumePairHash();
     updateSyncIndicator();
-    try {
-      const loaded = await StorageEngine.loadData();
-      state.data = loaded.data;
-      if (loaded.error) {
-        showToast('Offline/local mode: ' + loaded.error, 'error');
+    if (!paired) {
+      try {
+        const loaded = await StorageEngine.loadData();
+        state.data = loaded.data;
+        if (loaded.error) {
+          showToast('Offline/local mode: ' + loaded.error, 'error');
+        }
+      } catch (err) {
+        showToast('Loaded empty list: ' + err.message, 'error');
       }
-    } catch (err) {
-      showToast('Loaded empty list: ' + err.message, 'error');
     }
     render();
   }
