@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:30:53.507Z",
+  "updatedAt": "2026-12-01T16:32:43.490Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,7 +13,7 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:30:53.502Z",
+      "updatedAt": "2026-12-01T16:32:43.486Z",
       "episodes": [
         {
           "id": "1",
@@ -31,6 +31,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-01T16:27:40.576Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://kseries.playhdhls.xyz/embed/ZK7bs_06K-pu2",
+          "servers": [
+            {
+              "id": "srv-mx4x0y5a-23rdfa",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/ZK7bs_06K-pu2",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-01T16:32:43.486Z"
         }
       ]
     },
