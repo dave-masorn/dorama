@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:34:32.373Z",
+  "updatedAt": "2026-12-01T16:34:38.230Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,7 +13,7 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:34:32.367Z",
+      "updatedAt": "2026-12-01T16:34:38.224Z",
       "episodes": [
         {
           "id": "1",
@@ -79,7 +79,7 @@
               "forceEmbed": false
             }
           ],
-          "note": "",
+          "note": "https://kserietv.com/episode/lost10-2026-ep-4/",
           "watched": false,
           "addedAt": "2026-12-01T16:33:43.402Z"
         },
