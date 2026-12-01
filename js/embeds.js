@@ -85,7 +85,7 @@
    *   rawUrl: string,
    *   provider: string,
    *   embeddable: boolean,
-   *   embedType: 'iframe' | 'video' | 'none',
+   *   embedType: 'iframe' | 'video' | 'hls' | 'none',
    *   embedUrl: string | null,
    *   note: string | null,
    *   fromIframe: boolean
@@ -274,6 +274,21 @@
         embedType: 'video',
         embedUrl: normalizedRaw,
         note: null,
+      };
+    }
+
+    // 7b. HLS (.m3u8) streams
+    if (/\.m3u8(\?.*)?$/i.test(path)) {
+      const hasTempToken = parsed.searchParams.has('expires') || parsed.searchParams.has('exp') || parsed.searchParams.has('token');
+      return {
+        rawUrl: normalizedRaw,
+        provider: 'HLS Stream',
+        embeddable: true,
+        embedType: 'hls',
+        embedUrl: normalizedRaw,
+        note: hasTempToken
+          ? 'HLS (.m3u8) stream — note: this URL has a temporary token/expiry and may stop playing once expired.'
+          : 'HLS (.m3u8) stream.',
       };
     }
 

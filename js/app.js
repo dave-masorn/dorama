@@ -41,6 +41,92 @@
     webFrameByServer: {},
   };
 
+  let activeHls = null;
+  let hlsScriptPromise = null;
+
+  function destroyActiveHls() {
+    if (activeHls) {
+      try {
+        activeHls.destroy();
+      } catch {
+        // ignore
+      }
+      activeHls = null;
+    }
+  }
+
+  function loadHlsJs() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+    if (hlsScriptPromise) return hlsScriptPromise;
+    hlsScriptPromise = new Promise(function (resolve, reject) {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+      script.async = true;
+      script.onload = function () {
+        if (window.Hls) resolve(window.Hls);
+        else reject(new Error('hls.js failed to initialize'));
+      };
+      script.onerror = function () {
+        hlsScriptPromise = null;
+        reject(new Error('Could not load HLS player library'));
+      };
+      document.head.appendChild(script);
+    });
+    return hlsScriptPromise;
+  }
+
+  function initHlsPlayer(videoEl, streamUrl, hintEl) {
+    destroyActiveHls();
+    if (!videoEl || !streamUrl) return;
+
+    function setHintError(msg) {
+      if (hintEl) {
+        hintEl.textContent = msg;
+        hintEl.style.color = 'var(--color-danger)';
+      }
+    }
+
+    // Prefer native HLS (Safari, iOS, Smart TVs) — avoids CORS requirements when the host omits CORS headers
+    if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+      videoEl.src = streamUrl;
+      videoEl.addEventListener('error', function () {
+        setHintError('Could not play HLS stream — the token may be expired or blocked by the host.');
+      });
+      return;
+    }
+
+    loadHlsJs()
+      .then(function (Hls) {
+        if (!document.body.contains(videoEl)) return;
+        if (!Hls.isSupported()) {
+          setHintError('Your browser does not support HLS (.m3u8) playback.');
+          return;
+        }
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+        });
+        activeHls = hls;
+        hls.loadSource(streamUrl);
+        hls.attachMedia(videoEl);
+        hls.on(Hls.Events.ERROR, function (_event, data) {
+          if (!data || !data.fatal) return;
+          const code = data.response && data.response.code;
+          if (code === 401 || code === 403 || code === 410) {
+            setHintError(`Stream rejected (HTTP ${code}) — token may be expired or domain-locked.`);
+          } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            setHintError('Network/CORS error loading .m3u8 — host may block cross-origin playback or token expired.');
+          } else {
+            setHintError('Fatal HLS playback error.');
+          }
+          destroyActiveHls();
+        });
+      })
+      .catch(function (err) {
+        setHintError(err.message || 'Could not load HLS player.');
+      });
+  }
+
   // ---------- Helpers ----------
 
   function escapeHtml(str) {
@@ -955,6 +1041,7 @@
   // ---------- Render: Episode Page (Player + Raw Link) ----------
 
   function renderEpisodePage(dramaId, epId) {
+    destroyActiveHls();
     const drama = findDrama(dramaId);
     if (!drama) {
       renderDramaDetail(dramaId);
@@ -1004,9 +1091,14 @@
     let playerHtml = '';
     if (embed.embeddable && safeEmbedUrl) {
       const refPolicy = embed.provider === 'YouTube' ? 'strict-origin-when-cross-origin' : 'no-referrer';
-      const mediaEl = embed.embedType === 'video'
-        ? `<video controls playsinline preload="metadata" src="${escapeHtml(safeEmbedUrl)}"></video>`
-        : `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" referrerpolicy="${refPolicy}" title="${escapeHtml(drama.title + ' - ' + ep.title + ' (' + activeServer.label + ')')}"></iframe>`;
+      let mediaEl = '';
+      if (embed.embedType === 'video') {
+        mediaEl = `<video controls playsinline preload="metadata" src="${escapeHtml(safeEmbedUrl)}"></video>`;
+      } else if (embed.embedType === 'hls') {
+        mediaEl = `<video id="hls-player" controls playsinline preload="metadata"></video>`;
+      } else {
+        mediaEl = `<iframe src="${escapeHtml(safeEmbedUrl)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen scrolling="no" referrerpolicy="${refPolicy}" title="${escapeHtml(drama.title + ' - ' + ep.title + ' (' + activeServer.label + ')')}"></iframe>`;
+      }
 
       playerHtml = `
         <section class="player-shell" aria-label="Embedded media player">
@@ -1014,7 +1106,7 @@
             ${mediaEl}
           </div>
           <div class="player-hint">
-            <span>${escapeHtml(embed.note || ('Playing ' + activeServer.label + ' (' + embed.provider + ')'))}</span>
+            <span id="player-hint-text">${escapeHtml(embed.note || ('Playing ' + activeServer.label + ' (' + embed.provider + ')'))}</span>
             ${safeRawUrl ? `<a href="${escapeHtml(safeRawUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); font-weight: 600;">Not loading? Open directly ↗</a>` : ''}
           </div>
         </section>
@@ -1096,6 +1188,14 @@
         </div>
       </section>
     `;
+
+    if (embed.embeddable && embed.embedType === 'hls' && safeEmbedUrl) {
+      initHlsPlayer(
+        document.getElementById('hls-player'),
+        safeEmbedUrl,
+        document.getElementById('player-hint-text')
+      );
+    }
 
     appEl.querySelectorAll('[data-server-idx]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -2048,6 +2148,7 @@
   // ---------- Router & Init ----------
 
   function render(options) {
+    destroyActiveHls();
     const preserveScroll = options && options.preserveScroll;
     const scrollY = window.scrollY;
     const route = parseRoute();
