@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:26:47.611Z",
+  "updatedAt": "2026-12-01T16:27:40.581Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,8 +13,26 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:22:50.818Z",
-      "episodes": []
+      "updatedAt": "2026-12-01T16:27:40.576Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://kseries.playhdhls.xyz/embed/Ta-MeyZ_LQWyh",
+          "servers": [
+            {
+              "id": "srv-mx4wugf4-3fa8n1",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/Ta-MeyZ_LQWyh",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-01T16:27:40.576Z"
+        }
+      ]
     },
     {
       "id": "extraordinary-attorney-minami",
