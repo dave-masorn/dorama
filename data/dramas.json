@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:03:41.037Z",
+  "updatedAt": "2026-12-01T16:08:41.406Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,26 +13,8 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:03:41.034Z",
-      "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Episode 1",
-          "url": "https://ok-hd.com/play/cb5b4e7496238b1c2e1739fcb3a500cd",
-          "servers": [
-            {
-              "id": "srv-mx4vzlnu-nnjyga",
-              "label": "Server 1",
-              "url": "https://ok-hd.com/play/cb5b4e7496238b1c2e1739fcb3a500cd",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-01T16:03:41.034Z"
-        }
-      ]
+      "updatedAt": "2026-12-01T16:08:41.400Z",
+      "episodes": []
     },
     {
       "id": "extraordinary-attorney-minami",
