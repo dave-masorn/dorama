@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T18:38:17.916Z",
+  "updatedAt": "2026-12-01T16:02:11.714Z",
   "dramas": [
+    {
+      "id": "lost10",
+      "title": "LOST10",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://m.media-amazon.com/images/M/MV5BNWZiOWIwMTItMmQ1Yy00NGIyLWFmNGEtYWIwMDJlMDg1Yjk4XkEyXkFqcGc@._V1_.jpg",
+      "externalUrl": "",
+      "year": "2026",
+      "totalEpisodes": 10,
+      "notes": "J-Dorama",
+      "createdAt": "2026-12-01T16:02:11.711Z",
+      "updatedAt": "2026-12-01T16:02:11.711Z",
+      "episodes": []
+    },
     {
       "id": "extraordinary-attorney-minami",
       "title": "Extraordinary Attorney Minami",
