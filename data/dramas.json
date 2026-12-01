@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:34:57.466Z",
+  "updatedAt": "2026-12-01T16:35:19.629Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,7 +13,7 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:34:57.461Z",
+      "updatedAt": "2026-12-01T16:35:19.622Z",
       "episodes": [
         {
           "id": "1",
@@ -99,6 +99,23 @@
           "note": "https://kserietv.com/episode/lost10-2026-ep-5/",
           "watched": false,
           "addedAt": "2026-12-01T16:34:19.000Z"
+        },
+        {
+          "id": "6",
+          "number": 6,
+          "title": "Episode 6",
+          "url": "https://kseries.playhdhls.xyz/embed/9TkE5_q-3FIgK",
+          "servers": [
+            {
+              "id": "srv-mx4x4ame-xk6ky3",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/9TkE5_q-3FIgK",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-01T16:35:19.622Z"
         }
       ]
     },
