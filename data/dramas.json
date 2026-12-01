@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T16:34:51.634Z",
+  "updatedAt": "2026-12-01T16:34:57.466Z",
   "dramas": [
     {
       "id": "lost10",
@@ -13,7 +13,7 @@
       "totalEpisodes": 10,
       "notes": "J-Dorama",
       "createdAt": "2026-12-01T16:02:11.711Z",
-      "updatedAt": "2026-12-01T16:34:51.628Z",
+      "updatedAt": "2026-12-01T16:34:57.461Z",
       "episodes": [
         {
           "id": "1",
@@ -28,7 +28,7 @@
               "forceEmbed": false
             }
           ],
-          "note": "",
+          "note": "https://kserietv.com/episode/lost10-2026-ep-1/",
           "watched": false,
           "addedAt": "2026-12-01T16:27:40.576Z"
         },
