@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:30:39.571Z",
+  "updatedAt": "2026-12-03T13:33:31.629Z",
   "dramas": [
+    {
+      "id": "reacher-season-1",
+      "title": "Reacher (Season 1)",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://www.123-hdr.com/wp-content/uploads/2022/02/Reacher-Season-1-2022-%E0%B8%A3%E0%B8%B5%E0%B8%8A%E0%B9%80%E0%B8%8A%E0%B8%AD%E0%B8%A3%E0%B9%8C-%E0%B8%A2%E0%B8%AD%E0%B8%94%E0%B8%84%E0%B8%99%E0%B8%AA%E0%B8%B7%E0%B8%9A%E0%B8%A3%E0%B8%B0%E0%B8%AB%E0%B9%88%E0%B8%B3-%E0%B8%9B%E0%B8%B5-1-300x450.png",
+      "externalUrl": "",
+      "year": "2022",
+      "totalEpisodes": 8,
+      "notes": "",
+      "createdAt": "2026-12-03T13:33:31.627Z",
+      "updatedAt": "2026-12-03T13:33:31.627Z",
+      "episodes": []
+    },
     {
       "id": "hikaru-no-go",
       "title": "Hikaru no Go ฮิคารุเซียนโกะ",
