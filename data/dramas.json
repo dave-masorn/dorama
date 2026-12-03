@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:19:31.313Z",
+  "updatedAt": "2026-12-03T13:19:48.467Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:19:31.308Z",
+      "updatedAt": "2026-12-03T13:19:48.462Z",
       "episodes": [
         {
           "id": "1",
@@ -35,7 +35,7 @@
         {
           "id": "2",
           "number": 2,
-          "title": "Episode 2",
+          "title": "จุดชี้ขาดที่มองไม่ขาด",
           "url": "https://streaming.tonytonychopper.com/playback/f/bIRdkXIs/",
           "servers": [
             {
@@ -45,7 +45,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/NT7NM4vsJH.html",
           "watched": false,
           "addedAt": "2026-12-03T13:19:31.308Z"
         }
