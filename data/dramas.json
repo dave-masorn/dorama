@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:03:58.792Z",
+  "updatedAt": "2026-12-03T15:04:16.723Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -315,7 +315,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T15:03:58.785Z",
+      "updatedAt": "2026-12-03T15:04:16.712Z",
       "episodes": [
         {
           "id": "1",
@@ -541,7 +541,7 @@
         {
           "id": "14",
           "number": 14,
-          "title": "Episode 14",
+          "title": "การดวลครั้งที่ 3",
           "url": "https://streaming.tonytonychopper.com/playback/f/Gt9DPMqd/",
           "servers": [
             {
@@ -551,7 +551,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/c5k9Jh6kqV/",
           "watched": false,
           "addedAt": "2026-12-03T15:03:58.785Z"
         }
