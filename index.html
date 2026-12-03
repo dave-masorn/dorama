@@ -4,12 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0b0e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DoRaMa432" />
   <title>DoRaMa432 — Drama to Watch</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tokens.css?v=20261201-8" />
-  <link rel="stylesheet" href="css/styles.css?v=20261201-8" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261203-1" />
+  <link rel="stylesheet" href="css/styles.css?v=20261203-1" />
 </head>
 <body>
   <header class="site-header">
@@ -17,10 +26,15 @@
       <a href="#/" class="brand" aria-label="DoRaMa432 Home">
         <span class="brand-mark" aria-hidden="true">DR</span>
         <span>DoRaMa432</span>
-        <span class="brand-version">v20261201-8</span>
+        <span class="brand-version">v20261203-1</span>
       </a>
 
       <div class="header-actions">
+        <button type="button" id="btn-install-pwa" class="btn btn-secondary btn-sm" title="Install DoRaMa432 app" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-xs">Install</span>
+        </button>
+
         <button type="button" id="btn-refresh" class="btn btn-ghost btn-sm" title="Reload latest list from GitHub">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           <span class="hide-xs">Refresh</span>
@@ -51,8 +65,8 @@
   <!-- Toast Notifications -->
   <div id="toast-region" class="toast-region" aria-live="polite"></div>
 
-  <script src="js/embeds.js?v=20261201-8"></script>
-  <script src="js/storage.js?v=20261201-8"></script>
-  <script src="js/app.js?v=20261201-8"></script>
+  <script src="js/embeds.js?v=20261203-1"></script>
+  <script src="js/storage.js?v=20261203-1"></script>
+  <script src="js/app.js?v=20261203-1"></script>
 </body>
 </html>

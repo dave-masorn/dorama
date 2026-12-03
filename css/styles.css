@@ -159,6 +159,10 @@ h1, h2, h3, h4 {
   transform: none;
 }
 
+.btn[hidden] {
+  display: none;
+}
+
 .btn-primary {
   background: var(--color-accent);
   color: var(--color-ink-inverse);

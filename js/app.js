@@ -17,6 +17,7 @@
   const syncDot = document.getElementById('sync-dot');
   const syncLabel = document.getElementById('sync-label');
   const btnRefresh = document.getElementById('btn-refresh');
+  const btnInstallPwa = document.getElementById('btn-install-pwa');
   const btnSyncSettings = document.getElementById('btn-sync-settings');
   const btnAddDrama = document.getElementById('btn-add-drama');
 
@@ -2359,7 +2360,50 @@
     render({ preserveScroll: false });
   });
 
+  function setupPwa() {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+          // ignore registration failures on unsupported environments
+        });
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (btnInstallPwa && !isStandalone) {
+        btnInstallPwa.hidden = false;
+      }
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      if (btnInstallPwa) btnInstallPwa.hidden = true;
+      showToast('DoRaMa432 installed as an app', 'success');
+    });
+
+    if (btnInstallPwa) {
+      btnInstallPwa.addEventListener('click', async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            btnInstallPwa.hidden = true;
+          }
+        } finally {
+          deferredInstallPrompt = null;
+        }
+      });
+    }
+  }
+
   async function init() {
+    setupPwa();
     const paired = await consumePairHash();
     updateSyncIndicator();
     if (!paired) {
