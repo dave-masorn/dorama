@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:27:41.087Z",
+  "updatedAt": "2026-12-03T13:28:05.648Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:27:41.081Z",
+      "updatedAt": "2026-12-03T13:28:05.640Z",
       "episodes": [
         {
           "id": "1",
@@ -120,7 +120,7 @@
         {
           "id": "7",
           "number": 7,
-          "title": "Episode 7",
+          "title": "ฉันไม่เล่นกับนาย",
           "url": "https://streaming.tonytonychopper.com/playback/f/TsBLFEwE/",
           "servers": [
             {
@@ -130,7 +130,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/TXql39yTdN.html",
           "watched": false,
           "addedAt": "2026-12-03T13:27:41.081Z"
         }
