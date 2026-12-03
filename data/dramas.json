@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:12:46.405Z",
+  "updatedAt": "2026-12-03T13:12:49.790Z",
   "dramas": [
     {
       "id": "lost10",
@@ -701,7 +701,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-11-30T16:55:11.060Z",
-      "updatedAt": "2026-12-03T13:12:46.400Z",
+      "updatedAt": "2026-12-03T13:12:49.786Z",
       "episodes": [
         {
           "id": "1",
@@ -719,6 +719,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-11-30T16:55:23.568Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://streaming.tonytonychopper.com/playback/f/ukUPyVKM/",
+          "servers": [
+            {
+              "id": "srv-mx7krl2y-vsgc3v",
+              "label": "Server 1",
+              "url": "https://streaming.tonytonychopper.com/playback/f/ukUPyVKM/",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:12:49.786Z"
         }
       ]
     },
