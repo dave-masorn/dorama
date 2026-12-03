@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:19:48.467Z",
+  "updatedAt": "2026-12-03T13:20:07.448Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,12 +13,12 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:19:48.462Z",
+      "updatedAt": "2026-12-03T13:20:07.443Z",
       "episodes": [
         {
           "id": "1",
           "number": 1,
-          "title": "“ดาวโกะจุติ คู่อริชั่วนิรันดร์”",
+          "title": "ดาวโกะจุติ คู่อริชั่วนิรันดร์",
           "url": "https://streaming.tonytonychopper.com/playback/f/ukUPyVKM/",
           "servers": [
             {
