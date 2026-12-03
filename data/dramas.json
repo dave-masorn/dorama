@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:26:30.461Z",
+  "updatedAt": "2026-12-03T13:27:41.087Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:26:30.454Z",
+      "updatedAt": "2026-12-03T13:27:41.081Z",
       "episodes": [
         {
           "id": "1",
@@ -116,6 +116,23 @@
           "note": "https://fairyanime.net/watch/hmdvvDO7m8.html",
           "watched": false,
           "addedAt": "2026-12-03T13:25:54.278Z"
+        },
+        {
+          "id": "7",
+          "number": 7,
+          "title": "Episode 7",
+          "url": "https://streaming.tonytonychopper.com/playback/f/TsBLFEwE/",
+          "servers": [
+            {
+              "id": "srv-mx7laot5-hkkttf",
+              "label": "Server 1",
+              "url": "https://streaming.tonytonychopper.com/playback/f/TsBLFEwE/",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:27:41.081Z"
         }
       ]
     },
