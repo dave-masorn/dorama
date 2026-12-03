@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:23:53.690Z",
+  "updatedAt": "2026-12-03T13:24:11.539Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:23:53.686Z",
+      "updatedAt": "2026-12-03T13:24:11.534Z",
       "episodes": [
         {
           "id": "1",
@@ -86,7 +86,7 @@
         {
           "id": "5",
           "number": 5,
-          "title": "Episode 5",
+          "title": "ลางสังหรณ์แห่งการตื่น",
           "url": "https://streaming.tonytonychopper.com/playback/f/wsJqLZeZ/",
           "servers": [
             {
@@ -96,7 +96,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/v9NnQxklyQ.html",
           "watched": false,
           "addedAt": "2026-12-03T13:23:53.686Z"
         }
