@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T14:59:29.619Z",
+  "updatedAt": "2026-12-03T14:59:46.788Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -315,7 +315,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T14:59:29.613Z",
+      "updatedAt": "2026-12-03T14:59:46.780Z",
       "episodes": [
         {
           "id": "1",
@@ -490,7 +490,7 @@
         {
           "id": "11",
           "number": 11,
-          "title": "Episode 11",
+          "title": "การกระทำที่ต่ำช้าที่สุด",
           "url": "https://streaming.tonytonychopper.com/playback/f/xSBTJyJF/",
           "servers": [
             {
@@ -500,7 +500,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/DChBpjTRlT.html",
           "watched": false,
           "addedAt": "2026-12-03T14:59:29.613Z"
         }
