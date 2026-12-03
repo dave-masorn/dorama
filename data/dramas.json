@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:01:28.386Z",
+  "updatedAt": "2026-12-03T15:03:58.792Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -315,7 +315,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T15:01:28.376Z",
+      "updatedAt": "2026-12-03T15:03:58.785Z",
       "episodes": [
         {
           "id": "1",
@@ -537,6 +537,23 @@
           "note": "https://fairyanime.net/watch/JaWS75xH51/",
           "watched": false,
           "addedAt": "2026-12-03T15:01:11.370Z"
+        },
+        {
+          "id": "14",
+          "number": 14,
+          "title": "Episode 14",
+          "url": "https://streaming.tonytonychopper.com/playback/f/Gt9DPMqd/",
+          "servers": [
+            {
+              "id": "srv-mx7oqiwx-gwd6zf",
+              "label": "Server 1",
+              "url": "https://streaming.tonytonychopper.com/playback/f/Gt9DPMqd/",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T15:03:58.785Z"
         }
       ]
     },
