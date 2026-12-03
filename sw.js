@@ -1,6 +1,6 @@
 /* sw.js — Offline-capable, update-friendly Service Worker for DoRaMa432 */
 
-const CACHE_NAME = 'dorama432-v20261203-1';
+const CACHE_NAME = 'dorama432-v20261203-2';
 
 const APP_SHELL_URLS = [
   './',
@@ -11,12 +11,13 @@ const APP_SHELL_URLS = [
   './js/embeds.js',
   './js/storage.js',
   './js/app.js',
-  './icons/icon.svg',
+  './icons/DRM432-1.png',
   './icons/favicon-32.png',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './icons/banner-1280x720.png',
 ];
 
 self.addEventListener('install', function (event) {
