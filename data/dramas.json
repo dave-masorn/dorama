@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:13:19.145Z",
+  "updatedAt": "2026-12-03T13:15:24.633Z",
   "dramas": [
+    {
+      "id": "hikaru-no-go",
+      "title": "Hikaru no Go ฮิคารุเซียนโกะ",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDpcSxeF9kSu_U5b26FnHKHsaDpXJd9IwC62EWiBuRgHzVWPElR1jB4QU-&s=10",
+      "externalUrl": "",
+      "year": "2001",
+      "totalEpisodes": null,
+      "notes": "Anime",
+      "createdAt": "2026-12-03T13:15:24.632Z",
+      "updatedAt": "2026-12-03T13:15:24.632Z",
+      "episodes": []
+    },
     {
       "id": "lost10",
       "title": "LOST10",
