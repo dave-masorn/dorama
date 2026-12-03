@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:24:52.395Z",
+  "updatedAt": "2026-12-03T13:25:54.284Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:24:11.534Z",
+      "updatedAt": "2026-12-03T13:25:54.278Z",
       "episodes": [
         {
           "id": "1",
@@ -99,6 +99,23 @@
           "note": "https://fairyanime.net/watch/v9NnQxklyQ.html",
           "watched": false,
           "addedAt": "2026-12-03T13:23:53.686Z"
+        },
+        {
+          "id": "6",
+          "number": 6,
+          "title": "Episode 6",
+          "url": "https://streaming.tonytonychopper.com/playback/f/zTf5VmGf/",
+          "servers": [
+            {
+              "id": "srv-mx7l8eee-lqn9ah",
+              "label": "Server 1",
+              "url": "https://streaming.tonytonychopper.com/playback/f/zTf5VmGf/",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:25:54.278Z"
         }
       ]
     },
