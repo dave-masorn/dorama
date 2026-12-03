@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:15:31.931Z",
+  "updatedAt": "2026-12-03T13:16:06.354Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,12 +13,12 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:15:31.926Z",
+      "updatedAt": "2026-12-03T13:16:06.352Z",
       "episodes": [
         {
           "id": "1",
           "number": 1,
-          "title": "Episode 1",
+          "title": "“ดาวโกะจุติ คู่อริชั่วนิรันดร์”",
           "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDpcSxeF9kSu_U5b26FnHKHsaDpXJd9IwC62EWiBuRgHzVWPElR1jB4QU-&s=10",
           "servers": [
             {
