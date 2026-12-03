@@ -2382,12 +2382,13 @@
           Your current browser does not show a one-click install prompt automatically. You can still pin or install DoRaMa432:
         </p>
         <div class="field">
-          <label>Smart TV Browser (TV Bro / BrowseHere / Chrome)</label>
-          <p class="field-hint">Open the browser menu (<strong>⋮</strong> or <strong>☰</strong>) and choose <strong>Add to Home screen</strong>, <strong>Install app</strong>, or <strong>Add shortcut / Pin</strong>.</p>
+          <label>Android TV / Google TV (.apk)</label>
+          <p class="field-hint" style="margin-bottom: 8px;">Download and install the standalone TV app directly on your Android TV or Google TV:</p>
+          <a href="downloads/DoRaMa432-TV.apk" download="DoRaMa432-TV.apk" class="btn btn-primary">Download DoRaMa432-TV.apk</a>
         </div>
         <div class="field">
-          <label>Android TV Home Screen App Tile</label>
-          <p class="field-hint">Google TV does not include Chrome WebAPK installs by default. To get a native launcher icon, package <code>https://dave-masorn.github.io/dorama/</code> using <strong>PWABuilder</strong> and sideload the APK.</p>
+          <label>Smart TV Browser (TV Bro / BrowseHere / Chrome)</label>
+          <p class="field-hint">Open the browser menu (<strong>⋮</strong> or <strong>☰</strong>) and choose <strong>Add to Home screen</strong>, <strong>Install app</strong>, or <strong>Add shortcut / Pin</strong>.</p>
         </div>
         <div class="field">
           <label>iPhone / iPad (Safari)</label>
