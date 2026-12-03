@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:34:08.137Z",
+  "updatedAt": "2026-12-03T13:35:41.425Z",
   "dramas": [
     {
       "id": "reacher-season-1",
@@ -13,7 +13,7 @@
       "totalEpisodes": 8,
       "notes": "",
       "createdAt": "2026-12-03T13:33:31.627Z",
-      "updatedAt": "2026-12-03T13:34:08.133Z",
+      "updatedAt": "2026-12-03T13:35:41.421Z",
       "episodes": [
         {
           "id": "1",
@@ -26,6 +26,12 @@
               "label": "Server 1",
               "url": "https://hot.24playerhd.com/public/dist/index.php?id=703f24dfe8219730235f859d44f0cb8b&seek=0&seekmin=0",
               "forceEmbed": true
+            },
+            {
+              "id": "srv-mx7lkzfx-vl3pwt",
+              "label": "Server 2",
+              "url": "https://www.123-hdr.com/reacher-season-1",
+              "forceEmbed": false
             }
           ],
           "note": "",
