@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:15:52.228Z",
+  "updatedAt": "2026-12-03T15:15:56.443Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -699,7 +699,7 @@
       "totalEpisodes": 11,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T17:21:12.379Z",
-      "updatedAt": "2026-12-03T15:15:52.218Z",
+      "updatedAt": "2026-12-03T15:15:56.433Z",
       "episodes": [
         {
           "id": "1",
@@ -766,7 +766,7 @@
             }
           ],
           "note": "",
-          "watched": false,
+          "watched": true,
           "addedAt": "2026-11-30T17:26:17.634Z"
         },
         {
