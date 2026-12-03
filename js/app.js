@@ -764,6 +764,69 @@
       `;
     }
 
+    function renderEpisodeRow(ep) {
+      const servers = getEpisodeServers(ep);
+      const primarySrv = servers[0] || { url: ep.url, forceEmbed: false };
+      const info = EmbedEngine.resolveEmbed(primarySrv.url, { forceEmbed: primarySrv.forceEmbed });
+      const providerClass = info.embeddable ? 'provider-embed' : 'provider-external';
+      const providerText = info.embeddable ? `${info.provider} · Embed` : `${info.provider} · Link`;
+      const serverCountHtml = servers.length > 1
+        ? `<span class="provider-pill provider-external">${servers.length} servers</span>`
+        : '';
+      const isNewClass = highlightId && ep.id === highlightId ? ' is-new' : '';
+
+      return `
+        <div class="episode-row${ep.watched ? ' is-watched' : ''}${isNewClass}" data-ep-row="${escapeHtml(ep.id)}">
+          <a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(ep.id)}" class="episode-link-main">
+            <span class="ep-num-pill">EP ${escapeHtml(ep.number)}</span>
+            <div class="ep-text">
+              <span class="ep-title">${escapeHtml(ep.title)}</span>
+              <div class="ep-sub">
+                <span class="provider-pill ${providerClass}">${escapeHtml(providerText)}</span>
+                ${serverCountHtml}
+                ${ep.note ? `<span>${escapeHtml(ep.note)}</span>` : ''}
+              </div>
+            </div>
+          </a>
+          <div class="episode-row-actions">
+            <button
+              type="button"
+              class="icon-btn${ep.watched ? ' is-active' : ''}"
+              data-action="toggle-watched"
+              data-ep-id="${escapeHtml(ep.id)}"
+              title="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
+              aria-label="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              data-action="edit-ep"
+              data-ep-id="${escapeHtml(ep.id)}"
+              title="Edit episode"
+              aria-label="Edit episode"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn is-danger"
+              data-action="delete-ep"
+              data-ep-id="${escapeHtml(ep.id)}"
+              title="Delete episode"
+              aria-label="Delete episode"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    const unwatchedEpisodes = episodes.filter(function (ep) { return !ep.watched; });
+    const watchedEpisodes = episodes.filter(function (ep) { return Boolean(ep.watched); });
+
     const episodesHtml = episodes.length === 0
       ? `
         <div class="empty-state">
@@ -771,65 +834,13 @@
           <p>Paste a Google Drive, Bilibili, YouTube, or any episode URL above to add your first episode.</p>
         </div>
       `
-      : '<div class="episode-list">' + episodes.map(function (ep) {
-          const servers = getEpisodeServers(ep);
-          const primarySrv = servers[0] || { url: ep.url, forceEmbed: false };
-          const info = EmbedEngine.resolveEmbed(primarySrv.url, { forceEmbed: primarySrv.forceEmbed });
-          const providerClass = info.embeddable ? 'provider-embed' : 'provider-external';
-          const providerText = info.embeddable ? `${info.provider} · Embed` : `${info.provider} · Link`;
-          const serverCountHtml = servers.length > 1
-            ? `<span class="provider-pill provider-external">${servers.length} servers</span>`
-            : '';
-          const isNewClass = highlightId && ep.id === highlightId ? ' is-new' : '';
-
-          return `
-            <div class="episode-row${ep.watched ? ' is-watched' : ''}${isNewClass}" data-ep-row="${escapeHtml(ep.id)}">
-              <a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(ep.id)}" class="episode-link-main">
-                <span class="ep-num-pill">EP ${escapeHtml(ep.number)}</span>
-                <div class="ep-text">
-                  <span class="ep-title">${escapeHtml(ep.title)}</span>
-                  <div class="ep-sub">
-                    <span class="provider-pill ${providerClass}">${escapeHtml(providerText)}</span>
-                    ${serverCountHtml}
-                    ${ep.note ? `<span>${escapeHtml(ep.note)}</span>` : ''}
-                  </div>
-                </div>
-              </a>
-              <div class="episode-row-actions">
-                <button
-                  type="button"
-                  class="icon-btn${ep.watched ? ' is-active' : ''}"
-                  data-action="toggle-watched"
-                  data-ep-id="${escapeHtml(ep.id)}"
-                  title="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
-                  aria-label="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn"
-                  data-action="edit-ep"
-                  data-ep-id="${escapeHtml(ep.id)}"
-                  title="Edit episode"
-                  aria-label="Edit episode"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn is-danger"
-                  data-action="delete-ep"
-                  data-ep-id="${escapeHtml(ep.id)}"
-                  title="Delete episode"
-                  aria-label="Delete episode"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('') + '</div>';
+      : '<div class="episode-list">' +
+          unwatchedEpisodes.map(renderEpisodeRow).join('') +
+          (watchedEpisodes.length > 0
+            ? `<div class="episode-section-divider" role="separator" aria-label="Watched episodes"><span class="episode-section-divider-label">Watched (${watchedEpisodes.length})</span></div>` +
+              watchedEpisodes.map(renderEpisodeRow).join('')
+            : '') +
+        '</div>';
 
     appEl.innerHTML = `
       <div class="back-bar">
