@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:01:11.383Z",
+  "updatedAt": "2026-12-03T15:01:28.386Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -315,7 +315,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T15:01:11.370Z",
+      "updatedAt": "2026-12-03T15:01:28.376Z",
       "episodes": [
         {
           "id": "1",
@@ -524,7 +524,7 @@
         {
           "id": "13",
           "number": 13,
-          "title": "Episode 13",
+          "title": "การตัดสินใจของแต่ละคน",
           "url": "https://streaming.tonytonychopper.com/playback/f/yBDf9R9J/",
           "servers": [
             {
@@ -534,7 +534,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/JaWS75xH51/",
           "watched": false,
           "addedAt": "2026-12-03T15:01:11.370Z"
         }
