@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:26:14.840Z",
+  "updatedAt": "2026-12-03T13:26:30.461Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -10,10 +10,10 @@
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDpcSxeF9kSu_U5b26FnHKHsaDpXJd9IwC62EWiBuRgHzVWPElR1jB4QU-&s=10",
       "externalUrl": "",
       "year": "2001",
-      "totalEpisodes": null,
+      "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:26:14.833Z",
+      "updatedAt": "2026-12-03T13:26:30.454Z",
       "episodes": [
         {
           "id": "1",
