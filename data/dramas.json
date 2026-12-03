@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:21:19.862Z",
+  "updatedAt": "2026-12-03T13:21:48.539Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:21:19.856Z",
+      "updatedAt": "2026-12-03T13:21:48.534Z",
       "episodes": [
         {
           "id": "1",
@@ -62,7 +62,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/f6TASQEwtu.html",
           "watched": false,
           "addedAt": "2026-12-03T13:20:45.095Z"
         }
