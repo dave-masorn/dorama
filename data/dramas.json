@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:18:52.768Z",
+  "updatedAt": "2026-12-03T13:19:31.313Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:18:52.763Z",
+      "updatedAt": "2026-12-03T13:19:31.308Z",
       "episodes": [
         {
           "id": "1",
@@ -31,6 +31,23 @@
           "note": "https://fairyanime.net/watch/CIXZnmtnUq.html",
           "watched": false,
           "addedAt": "2026-12-03T13:17:59.154Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://streaming.tonytonychopper.com/playback/f/bIRdkXIs/",
+          "servers": [
+            {
+              "id": "srv-mx7l06wc-n9gfye",
+              "label": "Server 1",
+              "url": "https://streaming.tonytonychopper.com/playback/f/bIRdkXIs/",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:19:31.308Z"
         }
       ]
     },
