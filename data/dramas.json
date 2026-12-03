@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:15:24.633Z",
+  "updatedAt": "2026-12-03T13:15:31.931Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,8 +13,26 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:15:24.632Z",
-      "episodes": []
+      "updatedAt": "2026-12-03T13:15:31.926Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDpcSxeF9kSu_U5b26FnHKHsaDpXJd9IwC62EWiBuRgHzVWPElR1jB4QU-&s=10",
+          "servers": [
+            {
+              "id": "srv-mx7kv26u-npaen3",
+              "label": "Server 1",
+              "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDpcSxeF9kSu_U5b26FnHKHsaDpXJd9IwC62EWiBuRgHzVWPElR1jB4QU-&s=10",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:15:31.926Z"
+        }
+      ]
     },
     {
       "id": "lost10",
