@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:22:57.176Z",
+  "updatedAt": "2026-12-03T13:23:16.050Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:22:57.172Z",
+      "updatedAt": "2026-12-03T13:23:16.048Z",
       "episodes": [
         {
           "id": "1",
@@ -69,7 +69,7 @@
         {
           "id": "4",
           "number": 4,
-          "title": "Episode 4",
+          "title": "คางะแห่งชมรมหมากรุก",
           "url": "https://streaming.tonytonychopper.com/playback/f/d4ud3o1N/",
           "servers": [
             {
@@ -79,7 +79,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/4IioFLEUA9.html",
           "watched": false,
           "addedAt": "2026-12-03T13:22:57.172Z"
         }
