@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:20:45.100Z",
+  "updatedAt": "2026-12-03T13:21:19.862Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:20:45.096Z",
+      "updatedAt": "2026-12-03T13:21:19.856Z",
       "episodes": [
         {
           "id": "1",
@@ -52,7 +52,7 @@
         {
           "id": "3",
           "number": 3,
-          "title": "Episode 3",
+          "title": "อากิระ ผู้กำลังลับเขี้ยว",
           "url": "https://streaming.tonytonychopper.com/playback/f/U3cm8pjU/",
           "servers": [
             {
