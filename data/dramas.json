@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:29:36.958Z",
+  "updatedAt": "2026-12-03T13:29:54.434Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:29:36.952Z",
+      "updatedAt": "2026-12-03T13:29:54.426Z",
       "episodes": [
         {
           "id": "1",
@@ -154,7 +154,7 @@
         {
           "id": "9",
           "number": 9,
-          "title": "Episode 9",
+          "title": "คนเกะกะขวางลูกตา",
           "url": "https://streaming.tonytonychopper.com/playback/f/9pYJKam0/",
           "servers": [
             {
@@ -164,7 +164,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/zasfBjys7F.html",
           "watched": false,
           "addedAt": "2026-12-03T13:29:36.952Z"
         }
