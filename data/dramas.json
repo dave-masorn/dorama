@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T14:20:30.864Z",
+  "updatedAt": "2026-12-03T14:40:15.795Z",
   "dramas": [
+    {
+      "id": "reacher-ss-2",
+      "title": "Reacher (SS 2)",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://www.seriedays-z.com/wp-content/uploads/2023/12/Reacher-Season-2-2023-199x300.jpg",
+      "externalUrl": "",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "",
+      "createdAt": "2026-12-03T14:40:15.793Z",
+      "updatedAt": "2026-12-03T14:40:15.793Z",
+      "episodes": []
+    },
     {
       "id": "reacher-ss-1",
       "title": "Reacher (SS 1)",
