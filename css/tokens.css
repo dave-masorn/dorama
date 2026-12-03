@@ -67,6 +67,6 @@
   --dur-base: 220ms;
 
   /* Layout */
-  --max-width: 1180px;
+  --max-width: 960px;
   --header-height: 64px;
 }

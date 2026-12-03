@@ -1,6 +1,6 @@
 /* sw.js — Offline-capable, update-friendly Service Worker for DoRaMa432 */
 
-const CACHE_NAME = 'dorama432-v20261203-2';
+const CACHE_NAME = 'dorama432-v20261203-3';
 
 const APP_SHELL_URLS = [
   './',

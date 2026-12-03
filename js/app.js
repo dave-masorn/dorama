@@ -2360,6 +2360,39 @@
     render({ preserveScroll: false });
   });
 
+  function openInstallHelpModal() {
+    const html = `
+      <div class="modal-header">
+        <h2 id="modal-title">Install DoRaMa432</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="form-stack">
+        <p class="field-hint" style="color: var(--color-ink-muted); font-size: 13.5px;">
+          Your current browser does not show a one-click install prompt automatically. You can still pin or install DoRaMa432:
+        </p>
+        <div class="field">
+          <label>Smart TV Browser (TV Bro / BrowseHere / Chrome)</label>
+          <p class="field-hint">Open the browser menu (<strong>⋮</strong> or <strong>☰</strong>) and choose <strong>Add to Home screen</strong>, <strong>Install app</strong>, or <strong>Add shortcut / Pin</strong>.</p>
+        </div>
+        <div class="field">
+          <label>Android TV Home Screen App Tile</label>
+          <p class="field-hint">Google TV does not include Chrome WebAPK installs by default. To get a native launcher icon, package <code>https://dave-masorn.github.io/dorama/</code> using <strong>PWABuilder</strong> and sideload the APK.</p>
+        </div>
+        <div class="field">
+          <label>iPhone / iPad (Safari)</label>
+          <p class="field-hint">Tap the <strong>Share</strong> button and select <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="modal-cancel">Got it</button>
+        </div>
+      </div>
+    `;
+    openModal(html, function () {
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    });
+  }
+
   function setupPwa() {
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
@@ -2371,6 +2404,10 @@
 
     let deferredInstallPrompt = null;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (btnInstallPwa && isStandalone) {
+      btnInstallPwa.hidden = true;
+    }
 
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
@@ -2388,7 +2425,10 @@
 
     if (btnInstallPwa) {
       btnInstallPwa.addEventListener('click', async function () {
-        if (!deferredInstallPrompt) return;
+        if (!deferredInstallPrompt) {
+          openInstallHelpModal();
+          return;
+        }
         deferredInstallPrompt.prompt();
         try {
           const choice = await deferredInstallPrompt.userChoice;
