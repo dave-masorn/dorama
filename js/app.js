@@ -2442,8 +2442,113 @@
     }
   }
 
+  function setupTvRemoteNavigation() {
+    function getFocusableElements() {
+      const scope = !modalBackdrop.hidden ? modalPanel : document.body;
+      const nodes = scope.querySelectorAll(
+        'a[href], button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      );
+      return Array.prototype.filter.call(nodes, function (el) {
+        if (el.closest('[hidden]')) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      });
+    }
+
+    function findNextSpatialTarget(current, direction) {
+      const candidates = getFocusableElements();
+      if (candidates.length === 0) return null;
+      if (!current || candidates.indexOf(current) === -1) {
+        return candidates[0];
+      }
+
+      const curRect = current.getBoundingClientRect();
+      const curX = curRect.left + curRect.width / 2;
+      const curY = curRect.top + curRect.height / 2;
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (let i = 0; i < candidates.length; i++) {
+        const el = candidates[i];
+        if (el === current) continue;
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const dx = x - curX;
+        const dy = y - curY;
+
+        let valid = false;
+        let primary = 0;
+        let secondary = 0;
+
+        if (direction === 'ArrowRight') {
+          valid = dx > 8;
+          primary = dx;
+          secondary = Math.abs(dy);
+        } else if (direction === 'ArrowLeft') {
+          valid = dx < -8;
+          primary = -dx;
+          secondary = Math.abs(dy);
+        } else if (direction === 'ArrowDown') {
+          valid = dy > 8;
+          primary = dy;
+          secondary = Math.abs(dx);
+        } else if (direction === 'ArrowUp') {
+          valid = dy < -8;
+          primary = -dy;
+          secondary = Math.abs(dx);
+        }
+
+        if (!valid) continue;
+        const score = primary + secondary * 2.2;
+        if (score < bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      }
+      return best;
+    }
+
+    document.addEventListener('keydown', function (e) {
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      const isEditingText = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (e.key === 'Escape' || e.key === 'BrowserBack') {
+        if (!modalBackdrop.hidden) {
+          e.preventDefault();
+          closeModal();
+          return;
+        }
+        if (!isEditingText) {
+          const route = parseRoute();
+          if (route.view === 'episode') {
+            e.preventDefault();
+            navigate('#/drama/' + encodeURIComponent(route.dramaId));
+          } else if (route.view === 'drama') {
+            e.preventDefault();
+            navigate('#/');
+          }
+        }
+        return;
+      }
+
+      if (isEditingText || tag === 'VIDEO') return;
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+
+      const next = findNextSpatialTarget(active, e.key);
+      if (next) {
+        e.preventDefault();
+        next.focus({ preventScroll: true });
+        next.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      }
+    });
+  }
+
   async function init() {
     setupPwa();
+    setupTvRemoteNavigation();
     const paired = await consumePairHash();
     updateSyncIndicator();
     if (!paired) {

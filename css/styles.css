@@ -51,8 +51,20 @@ h1, h2, h3, h4 {
 
 /* Strong focus ring for Smart TV D-pad & keyboard navigation */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(232, 168, 56, 0.22);
+}
+
+.drama-card:focus-visible,
+.tv-app-tile:focus-visible {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--color-accent);
+}
+
+.episode-link-main:focus-visible {
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-md);
 }
 
 .sr-only {
@@ -1751,6 +1763,25 @@ h1, h2, h3, h4 {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+@media (min-width: 1024px) {
+  .header-inner,
+  .main-container,
+  .footer-inner {
+    padding-left: clamp(20px, 4vw, 48px);
+    padding-right: clamp(20px, 4vw, 48px);
+  }
+
+  .btn,
+  .tab-btn {
+    min-height: 40px;
+  }
+
+  .episode-link-main {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
