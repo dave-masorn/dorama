@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:24:11.539Z",
+  "updatedAt": "2026-12-03T13:24:52.395Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -1131,6 +1131,12 @@
       "id": "app-mx4wtbjg-v760h9",
       "name": "SeriesDays",
       "url": "https://seriesdays.com/",
+      "icon": ""
+    },
+    {
+      "id": "app-mx7l72n9-9d6lp4",
+      "name": "FairyAnime",
+      "url": "https://fairyanime.net/",
       "icon": ""
     }
   ]
