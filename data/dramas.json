@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:00:10.005Z",
+  "updatedAt": "2026-12-03T15:00:28.097Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -315,7 +315,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T15:00:10.000Z",
+      "updatedAt": "2026-12-03T15:00:28.088Z",
       "episodes": [
         {
           "id": "1",
@@ -507,7 +507,7 @@
         {
           "id": "12",
           "number": 12,
-          "title": "Episode 12",
+          "title": "ขุนพลคนที่ 3 คือนาย",
           "url": "https://streaming.tonytonychopper.com/playback/f/xzXcYtAh/",
           "servers": [
             {
@@ -517,7 +517,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/DfiCwcnbOZ/",
           "watched": false,
           "addedAt": "2026-12-03T15:00:10.000Z"
         }
