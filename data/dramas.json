@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:04:51.669Z",
+  "updatedAt": "2026-12-03T15:06:53.423Z",
   "dramas": [
     {
       "id": "reacher-ss-2",
@@ -315,7 +315,7 @@
       "totalEpisodes": 75,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T15:04:51.656Z",
+      "updatedAt": "2026-12-03T15:06:53.394Z",
       "episodes": [
         {
           "id": "1",
@@ -331,7 +331,7 @@
             }
           ],
           "note": "https://fairyanime.net/watch/CIXZnmtnUq.html",
-          "watched": true,
+          "watched": false,
           "addedAt": "2026-12-03T13:17:59.154Z"
         },
         {
