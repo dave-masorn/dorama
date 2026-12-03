@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:17:33.205Z",
+  "updatedAt": "2026-12-03T13:17:59.157Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,8 +13,26 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:17:33.199Z",
-      "episodes": []
+      "updatedAt": "2026-12-03T13:17:59.154Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://streaming.tonytonychopper.com/playback/f/ukUPyVKM/",
+          "servers": [
+            {
+              "id": "srv-mx7ky7si-uvf2ip",
+              "label": "Server 1",
+              "url": "https://streaming.tonytonychopper.com/playback/f/ukUPyVKM/",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:17:59.154Z"
+        }
+      ]
     },
     {
       "id": "lost10",
