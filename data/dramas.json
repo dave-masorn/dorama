@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T16:23:15.714Z",
+  "updatedAt": "2026-12-03T16:23:30.228Z",
   "dramas": [
     {
       "id": "reacher-ss-4",
@@ -13,7 +13,7 @@
       "totalEpisodes": 8,
       "notes": "",
       "createdAt": "2026-12-03T16:23:11.579Z",
-      "updatedAt": "2026-12-03T16:23:15.710Z",
+      "updatedAt": "2026-12-03T16:23:30.223Z",
       "episodes": [
         {
           "id": "1",
@@ -31,6 +31,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-03T16:23:15.710Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://main.24playerhd.com/index_th.php?id=ff637c8a64c30e9517842bb1&b=9449",
+          "servers": [
+            {
+              "id": "srv-mx7rkskv-3jppkh",
+              "label": "Server 1",
+              "url": "https://main.24playerhd.com/index_th.php?id=ff637c8a64c30e9517842bb1&b=9449",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T16:23:30.223Z"
         }
       ]
     },
