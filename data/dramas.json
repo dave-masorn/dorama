@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:37:06.554Z",
+  "updatedAt": "2026-12-03T13:37:08.509Z",
   "dramas": [
     {
       "id": "reacher-season-1",
@@ -13,8 +13,26 @@
       "totalEpisodes": 8,
       "notes": "",
       "createdAt": "2026-12-03T13:33:31.627Z",
-      "updatedAt": "2026-12-03T13:37:06.549Z",
-      "episodes": []
+      "updatedAt": "2026-12-03T13:37:08.506Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://hot.24playerhd.com/public/dist/index.php?id=703f24dfe8219730235f859d44f0cb8b&seek=0&seekmin=0",
+          "servers": [
+            {
+              "id": "srv-mx7lmumy-ileaay",
+              "label": "Server 1",
+              "url": "https://hot.24playerhd.com/public/dist/index.php?id=703f24dfe8219730235f859d44f0cb8b&seek=0&seekmin=0",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-03T13:37:08.506Z"
+        }
+      ]
     },
     {
       "id": "hikaru-no-go",
