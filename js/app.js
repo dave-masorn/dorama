@@ -478,6 +478,98 @@
 
   // ---------- Render: Library View ----------
 
+  function parseSeriesTitle(title) {
+    const raw = String(title || '').trim();
+    const patterns = [
+      /^(.+?)\s*\(\s*(?:SS|Season|S)\s*0*(\d+)\s*\)\s*$/i,
+      /^(.+?)\s*(?:[-–:|]\s*)?\b(?:SS|Season|S)\s*0*(\d+)\s*$/i,
+      /^(.+?)\s*\(\s*ปี\s*0*(\d+)\s*\)\s*$/,
+      /^(.+?)\s+ปี\s*0*(\d+)\s*$/,
+    ];
+    for (let i = 0; i < patterns.length; i++) {
+      const m = raw.match(patterns[i]);
+      if (m && m[1] && m[2]) {
+        const seriesName = m[1].replace(/[-–:|\s]+$/, '').trim();
+        const seasonNumber = parseInt(m[2], 10);
+        if (seriesName && !Number.isNaN(seasonNumber)) {
+          return {
+            seriesName: seriesName,
+            seriesKey: seriesName.toLowerCase(),
+            seasonNumber: seasonNumber,
+            seasonLabel: 'SS ' + seasonNumber,
+            hasSeason: true,
+          };
+        }
+      }
+    }
+    return {
+      seriesName: raw,
+      seriesKey: raw.toLowerCase(),
+      seasonNumber: null,
+      seasonLabel: '',
+      hasSeason: false,
+    };
+  }
+
+  function getSeriesSeasons(drama, allDramas) {
+    const parsed = parseSeriesTitle(drama.title);
+    const list = (allDramas || state.data.dramas || []).filter(function (d) {
+      return parseSeriesTitle(d.title).seriesKey === parsed.seriesKey;
+    });
+    return list
+      .map(function (d) {
+        return { drama: d, parsed: parseSeriesTitle(d.title) };
+      })
+      .sort(function (a, b) {
+        const sa = a.parsed.seasonNumber != null ? a.parsed.seasonNumber : Number.MAX_SAFE_INTEGER;
+        const sb = b.parsed.seasonNumber != null ? b.parsed.seasonNumber : Number.MAX_SAFE_INTEGER;
+        if (sa !== sb) return sa - sb;
+        return String(a.drama.title).localeCompare(String(b.drama.title));
+      });
+  }
+
+  function buildSeriesGroups(filteredDramas) {
+    const groupsMap = new Map();
+    const groups = [];
+
+    filteredDramas.forEach(function (d) {
+      const parsed = parseSeriesTitle(d.title);
+      let group = groupsMap.get(parsed.seriesKey);
+      if (!group) {
+        group = {
+          seriesKey: parsed.seriesKey,
+          seriesName: parsed.seriesName,
+          items: [],
+        };
+        groupsMap.set(parsed.seriesKey, group);
+        groups.push(group);
+      }
+      group.items.push({ drama: d, parsed: parsed });
+    });
+
+    return groups.map(function (g) {
+      g.items.sort(function (a, b) {
+        const sa = a.parsed.seasonNumber != null ? a.parsed.seasonNumber : Number.MAX_SAFE_INTEGER;
+        const sb = b.parsed.seasonNumber != null ? b.parsed.seasonNumber : Number.MAX_SAFE_INTEGER;
+        if (sa !== sb) return sa - sb;
+        return String(a.drama.title).localeCompare(String(b.drama.title));
+      });
+
+      // Pick the best season to open: currently watching -> latest season
+      const watchingItem = g.items.find(function (it) { return it.drama.status === 'watching'; });
+      const primaryItem = watchingItem || g.items[g.items.length - 1];
+
+      return {
+        seriesKey: g.seriesKey,
+        seriesName: g.seriesName,
+        items: g.items,
+        primaryDrama: primaryItem.drama,
+        isMultiSeason: g.items.length > 1,
+        seasonCount: g.items.length,
+      };
+    });
+  }
+
   function renderPosterMarkup(drama, includeBadge) {
     const safeThumb = safeHttpUrl(drama.thumbnail);
     const statusInfo = STATUS_META[drama.status] || STATUS_META.watching;
@@ -573,14 +665,15 @@
       return true;
     });
 
-    const totalFiltered = filtered.length;
+    const grouped = buildSeriesGroups(filtered);
+    const totalFiltered = grouped.length;
     const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
     if (state.page > totalPages) state.page = totalPages;
     if (state.page < 1) state.page = 1;
 
     const startIdx = (state.page - 1) * PAGE_SIZE;
     const endIdx = Math.min(startIdx + PAGE_SIZE, totalFiltered);
-    const pageItems = filtered.slice(startIdx, endIdx);
+    const pageItems = grouped.slice(startIdx, endIdx);
 
     const tabs = [
       { key: 'all', label: 'All' },
@@ -611,22 +704,43 @@
         </div>
       `;
     } else {
-      gridHtml = '<div class="drama-grid">' + pageItems.map(function (d) {
-        const epCount = (d.episodes || []).length;
-        const watchedCount = (d.episodes || []).filter(function (e) { return e.watched; }).length;
-        const extSite = d.externalUrl ? resolveExternalSite(d.externalUrl) : null;
-        const progressText = d.totalEpisodes
-          ? `${epCount}/${d.totalEpisodes} ep`
-          : (epCount === 0 && extSite ? `On ${extSite.name}` : `${epCount} ${epCount === 1 ? 'link' : 'links'}`);
-        const watchedText = watchedCount > 0 ? `${watchedCount} done` : (d.year || '');
+      gridHtml = '<div class="drama-grid">' + pageItems.map(function (group) {
+        const d = group.primaryDrama;
+        const isGroup = group.isMultiSeason;
+        const cardTitle = isGroup ? group.seriesName : d.title;
+
+        let progressText = '';
+        let watchedText = '';
+        let seasonBadgeHtml = '';
+
+        if (isGroup) {
+          const totalEps = group.items.reduce(function (sum, it) {
+            return sum + (it.drama.episodes || []).length;
+          }, 0);
+          const totalWatched = group.items.reduce(function (sum, it) {
+            return sum + (it.drama.episodes || []).filter(function (e) { return e.watched; }).length;
+          }, 0);
+          progressText = `${group.seasonCount} Seasons · ${totalEps} ep`;
+          watchedText = totalWatched > 0 ? `${totalWatched} done` : (d.year || '');
+          seasonBadgeHtml = `<span class="season-count-badge">${group.seasonCount} Seasons</span>`;
+        } else {
+          const epCount = (d.episodes || []).length;
+          const watchedCount = (d.episodes || []).filter(function (e) { return e.watched; }).length;
+          const extSite = d.externalUrl ? resolveExternalSite(d.externalUrl) : null;
+          progressText = d.totalEpisodes
+            ? `${epCount}/${d.totalEpisodes} ep`
+            : (epCount === 0 && extSite ? `On ${extSite.name}` : `${epCount} ${epCount === 1 ? 'link' : 'links'}`);
+          watchedText = watchedCount > 0 ? `${watchedCount} done` : (d.year || '');
+        }
 
         return `
-          <a href="#/drama/${encodeURIComponent(d.id)}" class="drama-card">
+          <a href="#/drama/${encodeURIComponent(d.id)}" class="drama-card${isGroup ? ' is-series-group' : ''}">
             <div class="poster-frame">
               ${renderPosterMarkup(d, true)}
+              ${seasonBadgeHtml}
             </div>
             <div class="drama-card-body">
-              <div class="drama-card-title">${escapeHtml(d.title)}</div>
+              <div class="drama-card-title">${escapeHtml(cardTitle)}</div>
               <div class="drama-card-meta">
                 <span>${escapeHtml(progressText)}</span>
                 <span>${escapeHtml(watchedText)}</span>
@@ -742,6 +856,39 @@
     const highlightId = state.highlightEpId;
     state.highlightEpId = null;
 
+    const seriesSeasons = getSeriesSeasons(drama);
+    const parsedCurrent = parseSeriesTitle(drama.title);
+    let seasonSwitcherHtml = '';
+    if (seriesSeasons.length > 1) {
+      const seasonTabsHtml = seriesSeasons.map(function (item) {
+        const sDrama = item.drama;
+        const isActive = sDrama.id === drama.id;
+        const label = item.parsed.seasonLabel || sDrama.title;
+        const epLen = (sDrama.episodes || []).length;
+        const sMeta = sDrama.status === 'watched' ? '✓' : (epLen > 0 ? `${epLen} ep` : '');
+        return `
+          <a
+            href="#/drama/${encodeURIComponent(sDrama.id)}"
+            class="season-tab${isActive ? ' is-active' : ''}"
+            ${isActive ? 'aria-current="page"' : ''}
+          >
+            <span class="season-tab-label">${escapeHtml(label)}</span>
+            ${sMeta ? `<span class="season-tab-meta">${escapeHtml(sMeta)}</span>` : ''}
+          </a>
+        `;
+      }).join('');
+
+      seasonSwitcherHtml = `
+        <nav class="season-switcher" aria-label="Seasons for ${escapeHtml(parsedCurrent.seriesName)}">
+          <span class="season-switcher-label">${escapeHtml(parsedCurrent.seriesName)}</span>
+          <div class="season-switcher-tabs">
+            ${seasonTabsHtml}
+            <button type="button" class="season-tab season-tab-add" id="btn-add-season" title="Add another season">+ Season</button>
+          </div>
+        </nav>
+      `;
+    }
+
     let externalBannerHtml = '';
     if (extSite) {
       const iconInner = extSite.icon
@@ -849,6 +996,8 @@
           <span>All Dramas</span>
         </a>
       </div>
+
+      ${seasonSwitcherHtml}
 
       <section class="drama-hero"${isExternalOnly ? ' style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;"' : ''}>
         <div class="drama-hero-poster">
@@ -969,6 +1118,23 @@
     document.getElementById('btn-edit-drama').addEventListener('click', function () {
       openDramaModal(dramaId);
     });
+
+    const addSeasonBtn = document.getElementById('btn-add-season');
+    if (addSeasonBtn) {
+      addSeasonBtn.addEventListener('click', function () {
+        const maxSeason = seriesSeasons.reduce(function (max, item) {
+          return item.parsed.seasonNumber != null && item.parsed.seasonNumber > max
+            ? item.parsed.seasonNumber
+            : max;
+        }, 0);
+        const nextSeason = maxSeason + 1;
+        openDramaModal(null);
+        const titleInput = document.getElementById('f-title');
+        if (titleInput) {
+          titleInput.value = `${parsedCurrent.seriesName} (SS ${nextSeason})`;
+        }
+      });
+    }
 
     document.getElementById('btn-delete-drama').addEventListener('click', function () {
       const current = findDrama(dramaId);
