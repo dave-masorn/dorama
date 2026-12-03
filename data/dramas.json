@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:51:48.576Z",
+  "updatedAt": "2026-12-03T13:51:50.655Z",
   "dramas": [
     {
       "id": "reacher-season-1",
@@ -13,25 +13,8 @@
       "totalEpisodes": 8,
       "notes": "",
       "createdAt": "2026-12-03T13:33:31.627Z",
-      "updatedAt": "2026-12-03T13:51:48.568Z",
+      "updatedAt": "2026-12-03T13:51:50.649Z",
       "episodes": [
-        {
-          "id": "4.2",
-          "number": 4.2,
-          "title": "Episode 4.2",
-          "url": "https://www.bilibili.tv/th/video/4799953194981888",
-          "servers": [
-            {
-              "id": "srv-mx7m0ygz-md65rx",
-              "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/4799953194981888",
-              "forceEmbed": false
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-03T13:48:06.659Z"
-        },
         {
           "id": "4.3",
           "number": 4.3,
