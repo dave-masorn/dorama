@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T13:25:54.284Z",
+  "updatedAt": "2026-12-03T13:26:14.840Z",
   "dramas": [
     {
       "id": "hikaru-no-go",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Anime",
       "createdAt": "2026-12-03T13:15:24.632Z",
-      "updatedAt": "2026-12-03T13:25:54.278Z",
+      "updatedAt": "2026-12-03T13:26:14.833Z",
       "episodes": [
         {
           "id": "1",
@@ -103,7 +103,7 @@
         {
           "id": "6",
           "number": 6,
-          "title": "Episode 6",
+          "title": "หนึ่งเกมที่งดงาม",
           "url": "https://streaming.tonytonychopper.com/playback/f/zTf5VmGf/",
           "servers": [
             {
@@ -113,7 +113,7 @@
               "forceEmbed": true
             }
           ],
-          "note": "",
+          "note": "https://fairyanime.net/watch/hmdvvDO7m8.html",
           "watched": false,
           "addedAt": "2026-12-03T13:25:54.278Z"
         }
