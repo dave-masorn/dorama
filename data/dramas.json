@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T14:50:50.161Z",
+  "updatedAt": "2026-12-04T14:54:44.869Z",
   "dramas": [
     {
       "id": "dr-rintaro-psychiatrist",
@@ -13,25 +13,8 @@
       "totalEpisodes": 10,
       "notes": "",
       "createdAt": "2026-12-04T14:43:43.933Z",
-      "updatedAt": "2026-12-04T14:50:50.148Z",
+      "updatedAt": "2026-12-04T14:54:44.851Z",
       "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Episode 1",
-          "url": "https://www.bilibili.tv/th/video/2041782523",
-          "servers": [
-            {
-              "id": "srv-mx93k8f7-ggykl6",
-              "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2041782523",
-              "forceEmbed": false
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-04T14:46:45.667Z"
-        },
         {
           "id": "2",
           "number": 2,
