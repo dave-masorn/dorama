@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T16:46:50.453Z",
+  "updatedAt": "2026-12-04T16:46:59.111Z",
   "dramas": [
     {
       "id": "drama-mx97rd1h-9e1qfw",
@@ -13,7 +13,7 @@
       "totalEpisodes": 26,
       "notes": "Anime",
       "createdAt": "2026-12-04T16:44:16.709Z",
-      "updatedAt": "2026-12-04T16:46:50.444Z",
+      "updatedAt": "2026-12-04T16:46:59.101Z",
       "episodes": [
         {
           "id": "1",
@@ -269,6 +269,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-04T16:46:50.444Z"
+        },
+        {
+          "id": "16",
+          "number": 16,
+          "title": "Episode 16",
+          "url": "https://www.bilibili.tv/th/video/4799370495925248",
+          "servers": [
+            {
+              "id": "srv-mx97uucd-r16rj2",
+              "label": "Server 1",
+              "url": "https://www.bilibili.tv/th/video/4799370495925248",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-04T16:46:59.101Z"
         }
       ]
     },
