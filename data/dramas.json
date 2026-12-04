@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T14:48:57.178Z",
+  "updatedAt": "2026-12-04T14:49:03.101Z",
   "dramas": [
     {
       "id": "dr-rintaro-psychiatrist",
@@ -10,10 +10,10 @@
       "thumbnail": "https://m.media-amazon.com/images/M/MV5BMTVmNzBhYTgtODkxNi00NTIxLWI1NzQtOGJiYmI5NDFlYzBlXkEyXkFqcGc@._V1_.jpg",
       "externalUrl": "",
       "year": "2015",
-      "totalEpisodes": null,
+      "totalEpisodes": 10,
       "notes": "",
       "createdAt": "2026-12-04T14:43:43.933Z",
-      "updatedAt": "2026-12-04T14:48:57.170Z",
+      "updatedAt": "2026-12-04T14:49:03.094Z",
       "episodes": [
         {
           "id": "1",
