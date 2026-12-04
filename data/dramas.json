@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T15:08:54.428Z",
+  "updatedAt": "2026-12-04T16:44:16.711Z",
   "dramas": [
+    {
+      "id": "drama-mx97rd1h-9e1qfw",
+      "title": "คุโรมาตี้ โรงเรียนคนบวม",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://storage.naiin.com/system/application/bookstore/resource/product/202304/576754/6000073587_front_XXL.jpg",
+      "externalUrl": "",
+      "year": "",
+      "totalEpisodes": 26,
+      "notes": "Anime",
+      "createdAt": "2026-12-04T16:44:16.709Z",
+      "updatedAt": "2026-12-04T16:44:16.709Z",
+      "episodes": []
+    },
     {
       "id": "dr-rintaro-psychiatrist",
       "title": "Dr. Rintaro, Psychiatrist",
