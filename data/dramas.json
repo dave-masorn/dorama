@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T16:44:26.585Z",
+  "updatedAt": "2026-12-04T16:44:48.494Z",
   "dramas": [
     {
       "id": "drama-mx97rd1h-9e1qfw",
@@ -13,12 +13,12 @@
       "totalEpisodes": 26,
       "notes": "Anime",
       "createdAt": "2026-12-04T16:44:16.709Z",
-      "updatedAt": "2026-12-04T16:44:26.579Z",
+      "updatedAt": "2026-12-04T16:44:48.489Z",
       "episodes": [
         {
           "id": "1",
           "number": 1,
-          "title": "Episode 1",
+          "title": "ตอนที่ ๑",
           "url": "https://www.bilibili.tv/th/video/4799056045284352",
           "servers": [
             {
