@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T16:48:28.423Z",
+  "updatedAt": "2026-12-05T11:31:24.528Z",
   "dramas": [
+    {
+      "id": "private-banker",
+      "title": "Private Banker (นายธนาคารผู้พิทักษ์)",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://images.justwatch.com/poster/335297679/s718/private-banker.jpg",
+      "externalUrl": "",
+      "year": "2025",
+      "totalEpisodes": 8,
+      "notes": "",
+      "createdAt": "2026-12-05T11:31:24.525Z",
+      "updatedAt": "2026-12-05T11:31:24.525Z",
+      "episodes": []
+    },
     {
       "id": "drama-mx97rd1h-9e1qfw",
       "title": "คุโรมาตี้ โรงเรียนคนบวม",
