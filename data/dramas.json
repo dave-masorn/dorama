@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T11:31:59.365Z",
+  "updatedAt": "2026-12-05T11:33:00.508Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -13,7 +13,7 @@
       "totalEpisodes": 9,
       "notes": "",
       "createdAt": "2026-12-05T11:31:24.525Z",
-      "updatedAt": "2026-12-05T11:31:59.361Z",
+      "updatedAt": "2026-12-05T11:33:00.502Z",
       "episodes": [
         {
           "id": "1",
@@ -31,6 +31,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-05T11:31:59.361Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://kseries.playhdhls.xyz/embed/jszwlch7s0",
+          "servers": [
+            {
+              "id": "srv-mxac2x1y-3ktuwu",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/jszwlch7s0",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-05T11:33:00.502Z"
         }
       ]
     },
