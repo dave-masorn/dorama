@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06T14:39:35.944Z",
+  "updatedAt": "2026-12-06T17:06:39.352Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -2721,6 +2721,12 @@
       "id": "app-mx7l72n9-9d6lp4",
       "name": "FairyAnime",
       "url": "https://fairyanime.net/",
+      "icon": ""
+    },
+    {
+      "id": "app-mxc3fucv-7mv5di",
+      "name": "BLB-ZD",
+      "url": "https://github.com/cwe88108/BLBL-ZD/releases",
       "icon": ""
     }
   ]
