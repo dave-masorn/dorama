@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T11:42:17.261Z",
+  "updatedAt": "2026-12-06T14:38:00.655Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -2368,7 +2368,7 @@
       "totalEpisodes": null,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T16:27:02.853Z",
-      "updatedAt": "2026-11-30T16:37:25.660Z",
+      "updatedAt": "2026-12-06T14:38:00.648Z",
       "episodes": [
         {
           "id": "1",
@@ -2471,6 +2471,23 @@
           "note": "https://web.facebook.com/photo?fbid=1201786215753671&set=pb.100077669106301.-2207520000",
           "watched": false,
           "addedAt": "2026-11-30T16:36:40.972Z"
+        },
+        {
+          "id": "7",
+          "number": 7,
+          "title": "Episode 7",
+          "url": "https://ok.ru/videoembed/21785020598784?nochat=1",
+          "servers": [
+            {
+              "id": "srv-mxby4onb-9bn8mb",
+              "label": "Server 1",
+              "url": "https://ok.ru/videoembed/21785020598784?nochat=1",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-06T14:38:00.647Z"
         }
       ]
     },
