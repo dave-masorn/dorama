@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06T17:06:39.352Z",
+  "updatedAt": "2026-12-07T13:59:16.607Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -181,7 +181,7 @@
       "totalEpisodes": 26,
       "notes": "Anime",
       "createdAt": "2026-12-04T16:44:16.709Z",
-      "updatedAt": "2026-12-04T16:48:28.408Z",
+      "updatedAt": "2026-12-07T13:59:16.597Z",
       "episodes": [
         {
           "id": "1",
@@ -197,7 +197,7 @@
             }
           ],
           "note": "",
-          "watched": false,
+          "watched": true,
           "addedAt": "2026-12-04T16:44:26.579Z"
         },
         {
