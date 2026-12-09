@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T14:14:53.583Z",
+  "updatedAt": "2026-12-09T14:18:27.772Z",
   "dramas": [
+    {
+      "id": "the-mentalist-ss-2",
+      "title": "The Mentalist (SS 2)",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "",
+      "externalUrl": "",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "",
+      "createdAt": "2026-12-09T14:18:27.771Z",
+      "updatedAt": "2026-12-09T14:18:27.771Z",
+      "episodes": []
+    },
     {
       "id": "the-mentalist-ss-1",
       "title": "The Mentalist (SS 1)",
