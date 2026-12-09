@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T13:56:47.967Z",
+  "updatedAt": "2026-12-09T13:56:58.567Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -1792,12 +1792,12 @@
       "status": "watching",
       "seriesStatus": "auto",
       "thumbnail": "https://image.tmdb.org/t/p/w342/xnNu56T04JDZRBIDxclpr83s7K.jpg",
-      "externalUrl": "https://www.123-hdc.com/extraordinary-attorney-minami",
+      "externalUrl": "",
       "year": "2026",
       "totalEpisodes": 11,
       "notes": "J-Dorama",
       "createdAt": "2026-11-30T17:38:26.195Z",
-      "updatedAt": "2026-12-09T13:56:47.959Z",
+      "updatedAt": "2026-12-09T13:56:58.560Z",
       "episodes": []
     },
     {
