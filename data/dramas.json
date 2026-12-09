@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07T13:59:16.607Z",
+  "updatedAt": "2026-12-09T12:59:07.660Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -638,7 +638,7 @@
       "totalEpisodes": 10,
       "notes": "",
       "createdAt": "2026-12-04T14:43:43.933Z",
-      "updatedAt": "2026-12-04T15:08:54.421Z",
+      "updatedAt": "2026-12-09T12:59:07.644Z",
       "episodes": [
         {
           "id": "2",
@@ -803,6 +803,12 @@
               "id": "srv-mx94cpp1-094txg",
               "label": "Server 1",
               "url": "https://www.bilibili.tv/th/video/2041782523",
+              "forceEmbed": false
+            },
+            {
+              "id": "srv-mxg4x2po-rghjxi",
+              "label": "Server 2",
+              "url": "https://drive.google.com/file/d/12AZadBMwjyi-aFWtwxq4xWQwAqGRUj9t/view?usp=drive_link",
               "forceEmbed": false
             }
           ],
