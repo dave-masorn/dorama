@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T14:13:33.909Z",
+  "updatedAt": "2026-12-09T14:14:53.583Z",
   "dramas": [
     {
       "id": "the-mentalist-ss-1",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "",
       "createdAt": "2026-12-09T14:11:45.654Z",
-      "updatedAt": "2026-12-09T14:13:33.908Z",
+      "updatedAt": "2026-12-09T14:14:53.573Z",
       "episodes": [
         {
           "id": "1",
@@ -31,6 +31,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-09T14:12:06.688Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://kseries.playhdhls.xyz/embed/Zui_bDjWrY-vR",
+          "servers": [
+            {
+              "id": "srv-mxg7midh-wgqzsi",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/Zui_bDjWrY-vR",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-09T14:14:53.573Z"
         }
       ]
     },
