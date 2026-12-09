@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T13:01:03.756Z",
+  "updatedAt": "2026-12-09T13:01:14.202Z",
   "dramas": [
     {
       "id": "private-banker",
@@ -638,7 +638,7 @@
       "totalEpisodes": 10,
       "notes": "",
       "createdAt": "2026-12-04T14:43:43.933Z",
-      "updatedAt": "2026-12-09T13:01:03.752Z",
+      "updatedAt": "2026-12-09T13:01:14.196Z",
       "episodes": [
         {
           "id": "2",
@@ -803,12 +803,6 @@
               "id": "srv-mxg4x2po-rghjxi",
               "label": "GDrive",
               "url": "https://drive.google.com/file/d/12AZadBMwjyi-aFWtwxq4xWQwAqGRUj9t/view?usp=sharing",
-              "forceEmbed": false
-            },
-            {
-              "id": "srv-mxg4zkaw-pfmd8n",
-              "label": "Server 2",
-              "url": "https://drive.google.com/drive/u/3/folders/1tc0PoSNH6m0rvfU-ie-xtcGSpPbHHECV",
               "forceEmbed": false
             }
           ],
