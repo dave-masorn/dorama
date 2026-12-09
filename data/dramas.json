@@ -1,7 +1,39 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T14:01:37.038Z",
+  "updatedAt": "2026-12-09T14:13:33.909Z",
   "dramas": [
+    {
+      "id": "the-mentalist-ss-1",
+      "title": "The Mentalist (SS 1)",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "https://resizing.flixster.com/-XZAfHZM39UwaGJIFWKAE8fS0ak=/v3/t/assets/p186597_b_v11_au.jpg",
+      "externalUrl": "",
+      "year": "2003",
+      "totalEpisodes": null,
+      "notes": "",
+      "createdAt": "2026-12-09T14:11:45.654Z",
+      "updatedAt": "2026-12-09T14:13:33.908Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://kseries.playhdhls.xyz/embed/dqt-cVkq_VU5L",
+          "servers": [
+            {
+              "id": "srv-mxg7ixls-q3iq4p",
+              "label": "Server 1",
+              "url": "https://kseries.playhdhls.xyz/embed/dqt-cVkq_VU5L",
+              "forceEmbed": false
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-09T14:12:06.688Z"
+        }
+      ]
+    },
     {
       "id": "private-banker",
       "title": "Private Banker (นายธนาคารผู้พิทักษ์)",
