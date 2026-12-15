@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T17:22:01.602Z",
+  "updatedAt": "2026-12-15T17:22:28.525Z",
   "dramas": [
     {
       "id": "the-mentalist-ss-2",
@@ -2777,7 +2777,7 @@
     {
       "id": "themis",
       "title": "Themis",
-      "status": "watching",
+      "status": "watched",
       "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkIJOgdgiysjyKJ4hxluq0Q2C8SvnptFa3e2XpKTtifczXIMPYJZ1SVPPb&s=10",
       "externalUrl": "",
@@ -2785,7 +2785,7 @@
       "totalEpisodes": 8,
       "notes": "Example entry — edit or delete this and add your own dramas.",
       "createdAt": "2026-11-30T15:30:00.000Z",
-      "updatedAt": "2026-12-03T15:59:10.577Z",
+      "updatedAt": "2026-12-15T17:22:28.525Z",
       "episodes": [
         {
           "id": "1",
