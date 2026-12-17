@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T17:59:02.154Z",
+  "updatedAt": "2026-12-17T17:59:04.021Z",
   "dramas": [
     {
       "id": "the-mentalist-ss-2",
@@ -2247,25 +2247,8 @@
       "totalEpisodes": 20,
       "notes": "K-Series",
       "createdAt": "2026-11-30T17:13:23.370Z",
-      "updatedAt": "2026-12-17T17:59:02.141Z",
+      "updatedAt": "2026-12-17T17:59:04.008Z",
       "episodes": [
-        {
-          "id": "6",
-          "number": 6,
-          "title": "Episode 6",
-          "url": "https://www.bilibili.tv/th/video/2044697003",
-          "servers": [
-            {
-              "id": "srv-mx3j3ezt-xsv405",
-              "label": "Server 1",
-              "url": "https://www.bilibili.tv/th/video/2044697003",
-              "forceEmbed": false
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-11-30T17:14:57.833Z"
-        },
         {
           "id": "7",
           "number": 7,
