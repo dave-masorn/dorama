@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T17:52:03.854Z",
+  "updatedAt": "2026-12-19T18:06:01.651Z",
   "dramas": [
     {
       "id": "oppenheimer",
@@ -10,12 +10,12 @@
       "seriesStatus": "auto",
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS792nYmL0GWasTeCmHaPoS78z1RhlQ5vfHqsbjbhEwn1TU4QrDjv5Nh5A&s=10",
       "externalUrl": "",
-      "url": "https://main.24playerhd.com/new_player.php?id=5b19a57b6c1c9907bd1ed582&b=6766",
+      "url": "",
       "year": "2023",
       "totalEpisodes": null,
       "notes": "Movies",
       "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T17:52:03.849Z",
+      "updatedAt": "2026-12-19T18:06:01.645Z",
       "episodes": [
         {
           "id": "1",
