@@ -1927,3 +1927,8 @@ h1, h2, h3, h4 {
   color: var(--color-ink, #f3f5f8);
   border-color: var(--color-ink-muted, #9aa4b2);
 }
+
+/* Movie link box (movies only) */
+.movie-link-box {
+  margin: 0 0 16px;
+}

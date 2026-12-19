@@ -8,7 +8,7 @@ A minimalist, dark-cinema personal watchlist for saving drama/series episode lin
 - **Dedicated Episode Pages**: Clicking an episode opens its own page containing:
   - **Embedded Media Player** when the link is embeddable (Google Drive, YouTube, Bilibili, Dailymotion, Vimeo, OK.ru, direct `.mp4`/`.webm` files, or `/embed/` URLs).
   - **Raw Link (URL)** always visible and clickable to open in a new tab, plus one-click Copy URL and Prev/Next episode navigation.
-- **Movies & Sequels**: Add a drama as a **Movie** (no episode tracking, no episode quick-add). Sequels like `Drive 1`, `Drive 2` are added as separate movie entries and grouped under `Drive` in the library.
+- **Movies & Sequels**: Add a drama as a **Movie** (no episode tracking, no episode quick-add). Sequels like `Drive 1`, `Drive 2` are added as separate movie entries and grouped under `Drive` in the library. A movie's own link can be added via **Add Movie Link** on its detail page (or the Movie Link field in Add/Edit Drama).
 - **Smart TV Friendly**: Zero login needed on the TV, high-contrast dark theme, and clear focus rings for remote/keyboard navigation.
 - **GitHub Pages + Direct JSON Sync**: Pure HTML/CSS/JS with no build step. Connect a repo-scoped GitHub Personal Access Token on your phone/laptop to commit changes directly to `data/dramas.json`.
 

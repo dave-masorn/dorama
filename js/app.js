@@ -937,6 +937,43 @@
       `;
     }
 
+    let movieLinkHtml = '';
+    if (isMovie) {
+      if (drama.url) {
+        movieLinkHtml = `
+          <section class="movie-link-box" aria-label="Movie link">
+            <div class="raw-link-head">
+              <span class="raw-link-label">Movie Link</span>
+              <span class="provider-pill provider-external">Direct Link</span>
+            </div>
+            <div class="raw-url-box">${escapeHtml(drama.url)}</div>
+            <div class="raw-link-actions">
+              <a href="${escapeHtml(drama.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open in New Tab</a>
+            </div>
+          </section>`;
+      } else {
+        movieLinkHtml = `
+          <section class="quick-add-box" aria-label="Add movie link">
+            <div class="quick-add-title">
+              <span>Add Movie Link</span>
+              <span id="movie-link-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, URL, or &lt;iframe&gt;</span>
+            </div>
+            <form id="movie-link-form" class="quick-add-form" novalidate>
+              <input
+                type="text"
+                id="movie-link-url"
+                class="input"
+                placeholder="Paste URL or <iframe> embed code..."
+                aria-label="Movie link URL or iframe"
+                autocomplete="off"
+              />
+              <button type="submit" id="movie-link-submit" class="btn btn-primary">Add Link</button>
+            </form>
+            <p id="movie-link-error" class="quick-add-error" hidden></p>
+          </section>`;
+      }
+    }
+
     function renderEpisodeRow(ep) {
       const servers = getEpisodeServers(ep);
       const primarySrv = servers[0] || { url: ep.url, forceEmbed: false };
@@ -1109,6 +1146,7 @@
       `}
 
       ${isMovie ? '<section class="movie-note-box" aria-label="Movie"><div class="quick-add-title"><span>Movie</span><span style="color: var(--color-ink-subtle); font-weight: 500;">This is a movie — no episode links.</span></div><p class="field-hint">Add sequels as separate entries, e.g. Drive 1, Drive 2, grouped under Drive.</p></section>' : ''}
+      ${isMovie ? movieLinkHtml : ''}
     `;
 
     // Status change — always mutates live drama by ID
@@ -1296,6 +1334,59 @@
 
         const freshUrlInput = document.getElementById('quick-ep-url');
         if (freshUrlInput) freshUrlInput.focus();
+      });
+    }
+
+    // Movie link quick add (only rendered for movies)
+    const movieLinkForm = document.getElementById('movie-link-form');
+    if (movieLinkForm) {
+      const movieUrlInput = document.getElementById('movie-link-url');
+      const movieErrorEl = document.getElementById('movie-link-error');
+      const movieHint = document.getElementById('movie-link-embed-hint');
+
+      movieUrlInput.addEventListener('input', function () {
+        movieErrorEl.hidden = true;
+        movieErrorEl.textContent = '';
+        const val = movieUrlInput.value.trim();
+        if (!val) {
+          movieHint.textContent = 'Paste Google Drive, Bilibili, YouTube, URL, or <iframe>';
+          movieHint.style.color = 'var(--color-ink-subtle)';
+          return;
+        }
+        const parsed = parseLinkInput(val);
+        if (!parsed) {
+          movieHint.textContent = 'Enter a valid URL or <iframe>';
+          movieHint.style.color = 'var(--color-danger)';
+          return;
+        }
+        const info = EmbedEngine.resolveEmbed(parsed.url, { forceEmbed: parsed.fromIframe });
+        movieHint.textContent = info.embeddable
+          ? `Detected: ${info.provider} (embedded player)`
+          : `Detected: ${info.provider} (raw link page)`;
+        movieHint.style.color = info.embeddable ? 'var(--color-embed)' : 'var(--color-ink-muted)';
+      });
+
+      movieLinkForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const rawUrl = movieUrlInput.value.trim();
+        const parsedInput = parseLinkInput(rawUrl);
+
+        if (!rawUrl || !parsedInput) {
+          movieErrorEl.textContent = 'Please paste a valid URL or <iframe> code.';
+          movieErrorEl.hidden = false;
+          return;
+        }
+
+        applyMutation(
+          function () {
+            const target = findDrama(dramaId);
+            if (!target) return false;
+            target.url = parsedInput.url;
+            target.updatedAt = new Date().toISOString();
+          },
+          'Add movie link to ' + drama.title,
+          { successMessage: 'Movie link added & synced' }
+        );
       });
     }
 
@@ -1594,6 +1685,7 @@
       seriesStatus: 'auto',
       thumbnail: '',
       externalUrl: '',
+      url: '',
       year: '',
       totalEpisodes: '',
       notes: '',
@@ -1668,6 +1760,12 @@
           <label for="f-external-url">External Watch URL (optional)</label>
           <input type="text" inputmode="url" id="f-external-url" class="input" value="${escapeHtml(d.externalUrl || '')}" placeholder="https://123hd.../drama-page (creates a 'Watch on' banner)" autocomplete="off" />
           <p class="field-hint" id="f-external-hint">For series watched on another site. Automatically matches your Quick Apps icon &amp; name.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-url">Movie Link (URL) (optional)</label>
+          <input type="text" inputmode="url" id="f-url" class="input" value="${escapeHtml(d.url || '')}" placeholder="https://drive.google.com/... (the movie's own link)" autocomplete="off" />
+          <p class="field-hint" id="f-url-hint">For movies only: the movie's own link. Sequels like &ldquo;Drive 1&rdquo; are separate movie entries.</p>
         </div>
 
         <div class="field">
@@ -1754,11 +1852,13 @@
 
         const thumbRaw = document.getElementById('f-thumb').value.trim();
         const extRaw = document.getElementById('f-external-url').value.trim();
+        const urlRaw = document.getElementById('f-url').value.trim();
         const payload = {
           title: title,
           type: document.getElementById('f-type').value || 'series',
           thumbnail: thumbRaw ? (safeHttpUrl(thumbRaw) || thumbRaw) : '',
           externalUrl: extRaw ? (safeHttpUrl(extRaw) || '') : '',
+          url: urlRaw ? (safeHttpUrl(urlRaw) || urlRaw) : '',
           status: document.getElementById('f-status').value,
           seriesStatus: document.getElementById('f-type').value === 'movie' ? 'auto' : document.getElementById('f-series-status').value,
           totalEpisodes: (document.getElementById('f-type').value === 'movie' || !document.getElementById('f-total').value) ? null : Number(document.getElementById('f-total').value),
