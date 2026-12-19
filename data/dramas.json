@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T18:03:28.086Z",
+  "updatedAt": "2026-12-19T16:49:09.283Z",
   "dramas": [
+    {
+      "id": "oppenheimer",
+      "title": "Oppenheimer",
+      "status": "watching",
+      "seriesStatus": "auto",
+      "thumbnail": "",
+      "externalUrl": "",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "Movies",
+      "createdAt": "2026-12-19T16:49:09.281Z",
+      "updatedAt": "2026-12-19T16:49:09.281Z",
+      "episodes": []
+    },
     {
       "id": "the-mentalist-ss-2",
       "title": "The Mentalist (SS 2)",
