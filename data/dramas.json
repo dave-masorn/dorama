@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T16:50:11.063Z",
+  "updatedAt": "2026-12-19T16:50:24.758Z",
   "dramas": [
     {
       "id": "oppenheimer",
@@ -13,7 +13,7 @@
       "totalEpisodes": null,
       "notes": "Movies",
       "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T16:50:11.057Z",
+      "updatedAt": "2026-12-19T16:50:24.751Z",
       "episodes": [
         {
           "id": "1",
@@ -23,7 +23,7 @@
           "servers": [
             {
               "id": "srv-mxunjirt-utqyx0",
-              "label": "Server 1",
+              "label": "Thai Dub",
               "url": "https://main.24playerhd.com/index_th.php?id=c90098057ea1b5ec99e2c7a0&typew=W",
               "forceEmbed": true
             },
