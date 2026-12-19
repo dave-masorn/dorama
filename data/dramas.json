@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T18:12:28.484Z",
+  "updatedAt": "2026-12-19T18:14:41.609Z",
   "dramas": [
     {
       "id": "oppenheimer",
@@ -15,7 +15,7 @@
       "totalEpisodes": null,
       "notes": "Movies",
       "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T18:12:28.474Z",
+      "updatedAt": "2026-12-19T18:14:41.601Z",
       "episodes": [
         {
           "id": "1",
@@ -27,6 +27,12 @@
               "id": "srv-mxuqik6y-m175sg",
               "label": "Server 1",
               "url": "https://main.24playerhd.com/index_th.php?id=c90098057ea1b5ec99e2c7a0&typew=W",
+              "forceEmbed": true
+            },
+            {
+              "id": "srv-mxuqlewx-8jfm85",
+              "label": "Server 2",
+              "url": "https://xn--72czbs0gd7b9c.com/play.php?vid=M13439",
               "forceEmbed": true
             }
           ],
