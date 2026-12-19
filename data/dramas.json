@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T18:06:53.667Z",
+  "updatedAt": "2026-12-19T18:08:15.258Z",
   "dramas": [
     {
       "id": "oppenheimer",
@@ -15,8 +15,26 @@
       "totalEpisodes": null,
       "notes": "Movies",
       "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T18:06:53.661Z",
-      "episodes": []
+      "updatedAt": "2026-12-19T18:08:15.248Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Movie Link 1",
+          "url": "https://main.24playerhd.com/index_th.php?id=5b19a57b6c1c9907bd1ed582&typew=W",
+          "servers": [
+            {
+              "id": "srv-mxuqd4sw-6d3hds",
+              "label": "Server 1",
+              "url": "https://main.24playerhd.com/index_th.php?id=5b19a57b6c1c9907bd1ed582&typew=W",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-19T18:08:15.248Z"
+        }
+      ]
     },
     {
       "id": "the-mentalist-ss-2",
