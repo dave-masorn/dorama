@@ -1932,3 +1932,8 @@ h1, h2, h3, h4 {
 .movie-link-box {
   margin: 0 0 16px;
 }
+
+/* Movie link form: input takes the full available width, button beside it */
+#movie-link-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
