@@ -131,6 +131,7 @@
           id: String(d.id || generateId('drama')),
           title: String(d.title || 'Untitled Drama'),
           status: ['watching', 'watched', 'plan'].includes(d.status) ? d.status : 'watching',
+          type: d.type === 'movie' ? 'movie' : 'series',
           seriesStatus: ['auto', 'on_hold', 'abandoned', 'discontinued', 'completed'].includes(d.seriesStatus) ? d.seriesStatus : 'auto',
           thumbnail: String(d.thumbnail || ''),
           externalUrl: String(d.externalUrl || '').trim(),

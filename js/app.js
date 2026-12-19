@@ -480,6 +480,17 @@
 
   function parseSeriesTitle(title) {
     const raw = String(title || '').trim();
+    // Standalone part numbers: "Drive 1", "Drive 2" → same series as "Drive"
+    const partM = raw.match(/^(.+?)\s+(\d+)$/);
+    if (partM && partM[1] && partM[2]) {
+      return {
+        seriesName: partM[1].trim(),
+        seriesKey: partM[1].trim().toLowerCase(),
+        seasonNumber: null,
+        seasonLabel: '',
+        hasSeason: false,
+      };
+    }
     const patterns = [
       /^(.+?)\s*\(\s*(?:SS|Season|S)\s*0*(\d+)\s*\)\s*$/i,
       /^(.+?)\s*(?:[-–:|]\s*)?\b(?:SS|Season|S)\s*0*(\d+)\s*$/i,
@@ -573,7 +584,9 @@
   function renderPosterMarkup(drama, includeBadge) {
     const safeThumb = safeHttpUrl(drama.thumbnail);
     const statusInfo = STATUS_META[drama.status] || STATUS_META.watching;
-    const seriesInfo = getSeriesStatusInfo(drama);
+    const seriesInfo = drama.type === 'movie'
+      ? { key: 'movie', label: 'Movie', posterClass: 'poster-stopped', inlineClass: 'stopped-pill-inline' }
+      : getSeriesStatusInfo(drama);
     const badgeHtml = includeBadge
       ? `<span class="status-badge poster-status ${statusInfo.badgeClass}">${escapeHtml(statusInfo.label)}</span>`
       : '';
@@ -714,15 +727,25 @@
         let seasonBadgeHtml = '';
 
         if (isGroup) {
-          const totalEps = group.items.reduce(function (sum, it) {
-            return sum + (it.drama.episodes || []).length;
-          }, 0);
-          const totalWatched = group.items.reduce(function (sum, it) {
-            return sum + (it.drama.episodes || []).filter(function (e) { return e.watched; }).length;
-          }, 0);
-          progressText = `${group.seasonCount} Seasons · ${totalEps} ep`;
-          watchedText = totalWatched > 0 ? `${totalWatched} done` : (d.year || '');
-          seasonBadgeHtml = `<span class="season-count-badge">${group.seasonCount} Seasons</span>`;
+          const allMovies = group.items.every(function (it) { return it.drama.type === 'movie'; });
+          if (allMovies) {
+            progressText = `${group.items.length} parts`;
+            watchedText = group.items.some(function (it) { return it.drama.status === 'watched'; }) ? 'Some done' : (d.year || '');
+            seasonBadgeHtml = `<span class="season-count-badge">${group.items.length} parts</span>`;
+          } else {
+            const totalEps = group.items.reduce(function (sum, it) {
+              return sum + (it.drama.episodes || []).length;
+            }, 0);
+            const totalWatched = group.items.reduce(function (sum, it) {
+              return sum + (it.drama.episodes || []).filter(function (e) { return e.watched; }).length;
+            }, 0);
+            progressText = `${group.seasonCount} Seasons · ${totalEps} ep`;
+            watchedText = totalWatched > 0 ? `${totalWatched} done` : (d.year || '');
+            seasonBadgeHtml = `<span class="season-count-badge">${group.seasonCount} Seasons</span>`;
+          }
+        } else if (d.type === 'movie') {
+          progressText = 'Movie';
+          watchedText = d.year || '';
         } else {
           const epCount = (d.episodes || []).length;
           const watchedCount = (d.episodes || []).filter(function (e) { return e.watched; }).length;
@@ -845,10 +868,13 @@
       return;
     }
 
+    const isMovie = drama.type === 'movie';
     const episodes = sortEpisodes(drama.episodes || []);
     const nextEpNum = getNextEpisodeNumber(drama);
     const completed = isSeriesComplete(drama);
-    const seriesInfo = getSeriesStatusInfo(drama);
+    const seriesInfo = isMovie
+      ? { key: 'movie', label: 'Movie', posterClass: 'poster-stopped', inlineClass: 'stopped-pill-inline' }
+      : getSeriesStatusInfo(drama);
     const seriesMode = drama.seriesStatus || 'auto';
     const extSite = drama.externalUrl ? resolveExternalSite(drama.externalUrl) : null;
     const isExternalOnly = Boolean(extSite && episodes.length === 0);
@@ -883,7 +909,7 @@
           <span class="season-switcher-label">${escapeHtml(parsedCurrent.seriesName)}</span>
           <div class="season-switcher-tabs">
             ${seasonTabsHtml}
-            <button type="button" class="season-tab season-tab-add" id="btn-add-season" title="Add another season">+ Season</button>
+            ${isMovie ? '' : '<button type="button" class="season-tab season-tab-add" id="btn-add-season" title="Add another season">+ Season</button>'}
           </div>
         </nav>
       `;
@@ -1007,7 +1033,7 @@
           <h1 class="drama-hero-title">${escapeHtml(drama.title)}</h1>
           <div class="drama-hero-meta">
             ${drama.year ? `<span>${escapeHtml(drama.year)}</span>` : ''}
-            ${isExternalOnly ? `<span>External · ${escapeHtml(extSite.name)}</span>` : `<span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>`}
+            ${isExternalOnly ? `<span>External · ${escapeHtml(extSite.name)}</span>` : (isMovie ? `<span>Movie · no episode links</span>` : `<span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>`)}
             <span class="status-badge ${seriesInfo.inlineClass}">${escapeHtml(seriesInfo.label)}</span>
           </div>
           ${drama.notes ? `<p class="drama-notes">${escapeHtml(drama.notes)}</p>` : ''}
@@ -1017,13 +1043,13 @@
               <option value="plan"${drama.status === 'plan' ? ' selected' : ''}>Plan to Watch</option>
               <option value="watched"${drama.status === 'watched' ? ' selected' : ''}>Watched</option>
             </select>
-            <select id="drama-series-status-select" class="status-select" aria-label="Series release status">
+            ${isMovie ? '' : `<select id="drama-series-status-select" class="status-select" aria-label="Series release status">
               <option value="auto"${seriesMode === 'auto' ? ' selected' : ''}>Series: Auto (${completed ? 'Complete' : 'On Going'})</option>
               <option value="on_hold"${seriesMode === 'on_hold' ? ' selected' : ''}>Series: On Hold</option>
               <option value="abandoned"${seriesMode === 'abandoned' ? ' selected' : ''}>Series: Abandoned</option>
               <option value="discontinued"${seriesMode === 'discontinued' ? ' selected' : ''}>Series: Discontinued</option>
               <option value="completed"${seriesMode === 'completed' ? ' selected' : ''}>Series: Completed</option>
-            </select>
+            </select>`}
             <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-drama">Edit Details</button>
             <button type="button" class="btn btn-danger btn-sm" id="btn-delete-drama">Delete</button>
           </div>
@@ -1031,7 +1057,7 @@
         </div>
       </section>
 
-      ${isExternalOnly ? '' : (completed ? `
+      ${(isMovie || isExternalOnly) ? '' : (completed ? `
         <section class="complete-banner" aria-label="Series completed">
           <div class="complete-banner-text">
             <span class="complete-banner-title">✓ ${drama.totalEpisodes ? `All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected` : 'Series marked Complete'}</span>
@@ -1073,7 +1099,7 @@
         </section>
       `)}
 
-      ${isExternalOnly ? '' : `
+      ${(isMovie || isExternalOnly) ? '' : `
         <section aria-label="Episodes">
           <div class="episodes-header">
             <h2>Episodes (${episodes.length})</h2>
@@ -1081,6 +1107,8 @@
           ${episodesHtml}
         </section>
       `}
+
+      ${isMovie ? '<section class="movie-note-box" aria-label="Movie"><div class="quick-add-title"><span>Movie</span><span style="color: var(--color-ink-subtle); font-weight: 500;">This is a movie — no episode links.</span></div><p class="field-hint">Add sequels as separate entries, e.g. Drive 1, Drive 2, grouped under Drive.</p></section>' : ''}
     `;
 
     // Status change — always mutates live drama by ID
@@ -1101,18 +1129,20 @@
 
     // Series status change (Auto / On Hold / Abandoned / Discontinued / Completed)
     const seriesStatusSelect = document.getElementById('drama-series-status-select');
-    seriesStatusSelect.addEventListener('change', function () {
-      const nextSeriesStatus = seriesStatusSelect.value;
-      applyMutation(
-        function () {
-          const target = findDrama(dramaId);
-          if (!target) return false;
-          target.seriesStatus = nextSeriesStatus;
-          target.updatedAt = new Date().toISOString();
-        },
-        'Update series status for ' + drama.title
-      );
-    });
+    if (seriesStatusSelect) {
+      seriesStatusSelect.addEventListener('change', function () {
+        const nextSeriesStatus = seriesStatusSelect.value;
+        applyMutation(
+          function () {
+            const target = findDrama(dramaId);
+            if (!target) return false;
+            target.seriesStatus = nextSeriesStatus;
+            target.updatedAt = new Date().toISOString();
+          },
+          'Update series status for ' + drama.title
+        );
+      });
+    }
 
     // Edit & Delete Drama
     document.getElementById('btn-edit-drama').addEventListener('click', function () {
@@ -1560,6 +1590,7 @@
     const d = existingDrama || {
       title: '',
       status: 'watching',
+      type: 'series',
       seriesStatus: 'auto',
       thumbnail: '',
       externalUrl: '',
@@ -1580,6 +1611,15 @@
         </div>
 
         <div class="field">
+          <label for="f-type">Type</label>
+          <select id="f-type" class="select">
+            <option value="series"${(d.type || 'series') === 'series' ? ' selected' : ''}>Series (with episodes)</option>
+            <option value="movie"${(d.type || 'series') === 'movie' ? ' selected' : ''}>Movie (no episodes)</option>
+          </select>
+          <p class="field-hint" id="f-type-hint">Movies have no episode tracking. Sequels like &ldquo;Drive 1&rdquo;, &ldquo;Drive 2&rdquo; are added as separate movie entries.</p>
+        </div>
+
+        <div class="field">
           <label for="f-thumb">Thumbnail / Poster URL (optional)</label>
           <div class="thumb-preview-row">
             <div class="thumb-preview-box" id="f-thumb-preview">No img</div>
@@ -1588,6 +1628,7 @@
           <p class="field-hint">Paste any direct poster image URL. Leave blank for a clean monogram card.</p>
         </div>
 
+        <div id="f-type-row-series">
         <div class="field-row">
           <div class="field">
             <label for="f-status">Watch Status</label>
@@ -1608,7 +1649,9 @@
             </select>
           </div>
         </div>
+        </div>
 
+        <div id="f-type-row-total">
         <div class="field-row">
           <div class="field">
             <label for="f-total">Total Episodes (optional)</label>
@@ -1618,6 +1661,7 @@
             <label for="f-year">Year (optional)</label>
             <input type="text" id="f-year" class="input" value="${escapeHtml(d.year)}" placeholder="2026" />
           </div>
+        </div>
         </div>
 
         <div class="field">
@@ -1689,6 +1733,20 @@
         }
       }
 
+      function syncTypeFields() {
+        const typeSelect = document.getElementById('f-type');
+        const isMovie = typeSelect && typeSelect.value === 'movie';
+        const rowSeries = document.getElementById('f-type-row-series');
+        const rowTotal = document.getElementById('f-type-row-total');
+        if (rowSeries) rowSeries.style.display = isMovie ? 'none' : '';
+        if (rowTotal) rowTotal.style.display = isMovie ? 'none' : '';
+      }
+      const typeSelect = document.getElementById('f-type');
+      if (typeSelect) {
+        typeSelect.addEventListener('change', syncTypeFields);
+      }
+      syncTypeFields();
+
       document.getElementById('drama-form').addEventListener('submit', function (e) {
         e.preventDefault();
         const title = document.getElementById('f-title').value.trim();
@@ -1698,11 +1756,12 @@
         const extRaw = document.getElementById('f-external-url').value.trim();
         const payload = {
           title: title,
+          type: document.getElementById('f-type').value || 'series',
           thumbnail: thumbRaw ? (safeHttpUrl(thumbRaw) || thumbRaw) : '',
           externalUrl: extRaw ? (safeHttpUrl(extRaw) || '') : '',
           status: document.getElementById('f-status').value,
-          seriesStatus: document.getElementById('f-series-status').value,
-          totalEpisodes: document.getElementById('f-total').value ? Number(document.getElementById('f-total').value) : null,
+          seriesStatus: document.getElementById('f-type').value === 'movie' ? 'auto' : document.getElementById('f-series-status').value,
+          totalEpisodes: (document.getElementById('f-type').value === 'movie' || !document.getElementById('f-total').value) ? null : Number(document.getElementById('f-total').value),
           year: document.getElementById('f-year').value.trim(),
           notes: document.getElementById('f-notes').value.trim(),
         };
