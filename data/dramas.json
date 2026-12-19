@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T18:06:01.651Z",
+  "updatedAt": "2026-12-19T18:06:30.945Z",
   "dramas": [
     {
       "id": "oppenheimer",
@@ -15,32 +15,8 @@
       "totalEpisodes": null,
       "notes": "Movies",
       "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T18:06:01.645Z",
-      "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Episode 1",
-          "url": "https://main.24playerhd.com/index_th.php?id=c90098057ea1b5ec99e2c7a0&typew=W",
-          "servers": [
-            {
-              "id": "srv-mxunjirt-utqyx0",
-              "label": "Thai Dub",
-              "url": "https://main.24playerhd.com/index_th.php?id=c90098057ea1b5ec99e2c7a0&typew=W",
-              "forceEmbed": true
-            },
-            {
-              "id": "srv-mxunkqgh-domhuo",
-              "label": "Sound Track",
-              "url": "https://main.24playerhd.com/index_th.php?id=5b19a57b6c1c9907bd1ed582&typew=W",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-19T16:49:14.441Z"
-        }
-      ]
+      "updatedAt": "2026-12-19T18:06:30.934Z",
+      "episodes": []
     },
     {
       "id": "the-mentalist-ss-2",
