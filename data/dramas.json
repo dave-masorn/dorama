@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T16:52:27.648Z",
+  "updatedAt": "2026-12-19T16:52:36.511Z",
   "dramas": [
     {
       "id": "oppenheimer",
@@ -10,10 +10,10 @@
       "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS792nYmL0GWasTeCmHaPoS78z1RhlQ5vfHqsbjbhEwn1TU4QrDjv5Nh5A&s=10",
       "externalUrl": "",
       "year": "2023",
-      "totalEpisodes": null,
+      "totalEpisodes": 1,
       "notes": "Movies",
       "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T16:52:27.646Z",
+      "updatedAt": "2026-12-19T16:52:36.504Z",
       "episodes": [
         {
           "id": "1",
