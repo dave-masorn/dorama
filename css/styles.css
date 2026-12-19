@@ -1928,12 +1928,13 @@ h1, h2, h3, h4 {
   border-color: var(--color-ink-muted, #9aa4b2);
 }
 
-/* Movie link box (movies only) */
-.movie-link-box {
-  margin: 0 0 16px;
+/* Movie link form: same quick-add form as episodes, without the episode-number column */
+.quick-add-form.is-movie {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* Movie link form: input takes the full available width, button beside it */
-#movie-link-form {
-  grid-template-columns: minmax(0, 1fr) auto;
+@media (max-width: 680px) {
+  .quick-add-form.is-movie {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

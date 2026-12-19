@@ -127,56 +127,92 @@
       version: data.version || 1,
       updatedAt: data.updatedAt || new Date().toISOString(),
       dramas: rawDramas.map(function (d) {
+        const type = d.type === 'movie' ? 'movie' : 'series';
+        const legacyMovieUrl = String(d.url || '').trim();
+
+        const episodes = Array.isArray(d.episodes)
+          ? d.episodes.map(function (ep, idx) {
+              let servers = [];
+              if (Array.isArray(ep.servers) && ep.servers.length > 0) {
+                servers = ep.servers
+                  .filter(function (s) { return s && s.url; })
+                  .map(function (s, sIdx) {
+                    return {
+                      id: String(s.id || generateId('srv')),
+                      label: String(s.label || ('Server ' + (sIdx + 1))),
+                      url: String(s.url || '').trim(),
+                      forceEmbed: Boolean(s.forceEmbed),
+                    };
+                  });
+              }
+              if (servers.length === 0 && ep.url) {
+                servers = [
+                  {
+                    id: 'srv-1',
+                    label: 'Server 1',
+                    url: String(ep.url).trim(),
+                  },
+                ];
+              }
+              return {
+                id: String(ep.id || generateId('ep')),
+                number: ep.number !== undefined && ep.number !== null && ep.number !== '' ? Number(ep.number) : idx + 1,
+                title: String(ep.title || 'Episode ' + (idx + 1)),
+                url: servers[0] ? servers[0].url : String(ep.url || ''),
+                servers: servers,
+                note: String(ep.note || ''),
+                watched: Boolean(ep.watched),
+                addedAt: ep.addedAt || new Date().toISOString(),
+              };
+            })
+          : [];
+
+        // Migration: movies used to keep a single link in `url`. Move it into the
+        // episode/link list so movies add links exactly like episodes do.
+        if (type === 'movie' && legacyMovieUrl) {
+          const alreadyLinked = episodes.some(function (ep) {
+            if (ep.url === legacyMovieUrl) return true;
+            return (ep.servers || []).some(function (s) { return s.url === legacyMovieUrl; });
+          });
+          if (!alreadyLinked) {
+            const nextNumber = episodes.reduce(function (max, ep) {
+              return Math.max(max, Number(ep.number) || 0);
+            }, 0) + 1;
+            episodes.push({
+              id: generateId('ep'),
+              number: nextNumber,
+              title: 'Movie Link ' + nextNumber,
+              url: legacyMovieUrl,
+              servers: [
+                {
+                  id: generateId('srv'),
+                  label: 'Server 1',
+                  url: legacyMovieUrl,
+                  forceEmbed: false,
+                },
+              ],
+              note: '',
+              watched: false,
+              addedAt: new Date().toISOString(),
+            });
+          }
+        }
+
         return {
           id: String(d.id || generateId('drama')),
           title: String(d.title || 'Untitled Drama'),
           status: ['watching', 'watched', 'plan'].includes(d.status) ? d.status : 'watching',
-          type: d.type === 'movie' ? 'movie' : 'series',
+          type: type,
           seriesStatus: ['auto', 'on_hold', 'abandoned', 'discontinued', 'completed'].includes(d.seriesStatus) ? d.seriesStatus : 'auto',
           thumbnail: String(d.thumbnail || ''),
           externalUrl: String(d.externalUrl || '').trim(),
-          url: String(d.url || '').trim(),
+          url: '',
           year: String(d.year || ''),
           totalEpisodes: d.totalEpisodes ? Number(d.totalEpisodes) : null,
           notes: String(d.notes || ''),
           createdAt: d.createdAt || new Date().toISOString(),
           updatedAt: d.updatedAt || new Date().toISOString(),
-          episodes: Array.isArray(d.episodes)
-            ? d.episodes.map(function (ep, idx) {
-                let servers = [];
-                if (Array.isArray(ep.servers) && ep.servers.length > 0) {
-                  servers = ep.servers
-                    .filter(function (s) { return s && s.url; })
-                    .map(function (s, sIdx) {
-                      return {
-                        id: String(s.id || generateId('srv')),
-                        label: String(s.label || ('Server ' + (sIdx + 1))),
-                        url: String(s.url || '').trim(),
-                        forceEmbed: Boolean(s.forceEmbed),
-                      };
-                    });
-                }
-                if (servers.length === 0 && ep.url) {
-                  servers = [
-                    {
-                      id: 'srv-1',
-                      label: 'Server 1',
-                      url: String(ep.url).trim(),
-                    },
-                  ];
-                }
-                return {
-                  id: String(ep.id || generateId('ep')),
-                  number: ep.number !== undefined && ep.number !== null && ep.number !== '' ? Number(ep.number) : idx + 1,
-                  title: String(ep.title || 'Episode ' + (idx + 1)),
-                  url: servers[0] ? servers[0].url : String(ep.url || ''),
-                  servers: servers,
-                  note: String(ep.note || ''),
-                  watched: Boolean(ep.watched),
-                  addedAt: ep.addedAt || new Date().toISOString(),
-                };
-              })
-            : [],
+          episodes: episodes,
         };
       }),
       shortcuts: rawShortcuts

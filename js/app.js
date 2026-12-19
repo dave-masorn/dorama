@@ -937,44 +937,8 @@
       `;
     }
 
-    let movieLinkHtml = '';
-    if (isMovie) {
-      if (drama.url) {
-        movieLinkHtml = `
-          <section class="movie-link-box" aria-label="Movie link">
-            <div class="raw-link-head">
-              <span class="raw-link-label">Movie Link</span>
-              <span class="provider-pill provider-external">Direct Link</span>
-            </div>
-            <div class="raw-url-box">${escapeHtml(drama.url)}</div>
-            <div class="raw-link-actions">
-              <a href="${escapeHtml(drama.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open in New Tab</a>
-            </div>
-          </section>`;
-      } else {
-        movieLinkHtml = `
-          <section class="quick-add-box" aria-label="Add movie link">
-            <div class="quick-add-title">
-              <span>Add Movie Link</span>
-              <span id="movie-link-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, URL, or &lt;iframe&gt;</span>
-            </div>
-            <form id="movie-link-form" class="quick-add-form" novalidate>
-              <input
-                type="text"
-                id="movie-link-url"
-                class="input"
-                placeholder="Paste URL or <iframe> embed code..."
-                aria-label="Movie link URL or iframe"
-                autocomplete="off"
-              />
-              <button type="submit" id="movie-link-submit" class="btn btn-primary">Add Link</button>
-            </form>
-            <p id="movie-link-error" class="quick-add-error" hidden></p>
-          </section>`;
-      }
-    }
-
-    function renderEpisodeRow(ep) {
+    function renderEpisodeRow(ep, options) {
+      const rowIsMovie = Boolean(options && options.isMovie);
       const servers = getEpisodeServers(ep);
       const primarySrv = servers[0] || { url: ep.url, forceEmbed: false };
       const info = EmbedEngine.resolveEmbed(primarySrv.url, { forceEmbed: primarySrv.forceEmbed });
@@ -984,11 +948,12 @@
         ? `<span class="provider-pill provider-external">${servers.length} servers</span>`
         : '';
       const isNewClass = highlightId && ep.id === highlightId ? ' is-new' : '';
+      const numLabel = rowIsMovie ? 'Link' : 'EP';
 
       return `
         <div class="episode-row${ep.watched ? ' is-watched' : ''}${isNewClass}" data-ep-row="${escapeHtml(ep.id)}">
           <a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(ep.id)}" class="episode-link-main">
-            <span class="ep-num-pill">EP ${escapeHtml(ep.number)}</span>
+            <span class="ep-num-pill">${numLabel} ${escapeHtml(ep.number)}</span>
             <div class="ep-text">
               <span class="ep-title">${escapeHtml(ep.title)}</span>
               <div class="ep-sub">
@@ -999,6 +964,7 @@
             </div>
           </a>
           <div class="episode-row-actions">
+            ${rowIsMovie ? '' : `
             <button
               type="button"
               class="icon-btn${ep.watched ? ' is-active' : ''}"
@@ -1008,14 +974,14 @@
               aria-label="${ep.watched ? 'Mark as unwatched' : 'Mark as watched'}"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </button>
+            </button>`}
             <button
               type="button"
               class="icon-btn"
               data-action="edit-ep"
               data-ep-id="${escapeHtml(ep.id)}"
-              title="Edit episode"
-              aria-label="Edit episode"
+              title="${rowIsMovie ? 'Edit link' : 'Edit episode'}"
+              aria-label="${rowIsMovie ? 'Edit link' : 'Edit episode'}"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
@@ -1024,8 +990,8 @@
               class="icon-btn is-danger"
               data-action="delete-ep"
               data-ep-id="${escapeHtml(ep.id)}"
-              title="Delete episode"
-              aria-label="Delete episode"
+              title="${rowIsMovie ? 'Delete link' : 'Delete episode'}"
+              aria-label="${rowIsMovie ? 'Delete link' : 'Delete episode'}"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
             </button>
@@ -1052,6 +1018,90 @@
             : '') +
         '</div>';
 
+    const movieLinksListHtml = episodes.length === 0
+      ? `
+        <div class="empty-state">
+          <h2>No movie links yet</h2>
+          <p>Paste a Google Drive, Bilibili, YouTube, or any link above to add your first movie link.</p>
+        </div>
+      `
+      : '<div class="episode-list">' +
+          episodes.map(function (ep) { return renderEpisodeRow(ep, { isMovie: true }); }).join('') +
+        '</div>';
+
+    let quickAddHtml = '';
+    if (!isExternalOnly) {
+      if (isMovie) {
+        quickAddHtml = `
+          <section class="quick-add-box" aria-label="Quick add movie link">
+            <div class="quick-add-title">
+              <span>Add Movie Link</span>
+              <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, URL, or &lt;iframe&gt;</span>
+            </div>
+            <form id="quick-add-form" class="quick-add-form is-movie" novalidate>
+              <input type="hidden" id="quick-ep-num" value="${nextEpNum}" />
+              <input
+                type="text"
+                inputmode="url"
+                id="quick-ep-url"
+                class="input"
+                placeholder="Paste URL or <iframe> embed code..."
+                aria-label="Movie link URL or iframe"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="quick-ep-submit" class="btn btn-primary">Add Link</button>
+            </form>
+            <p id="quick-add-error" class="quick-add-error" hidden></p>
+          </section>
+        `;
+      } else if (completed) {
+        quickAddHtml = `
+          <section class="complete-banner" aria-label="Series completed">
+            <div class="complete-banner-text">
+              <span class="complete-banner-title">✓ ${drama.totalEpisodes ? `All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected` : 'Series marked Complete'}</span>
+              <span class="complete-banner-sub">${drama.totalEpisodes ? `This series is marked Complete. To add Episode ${Number(drama.totalEpisodes) + 1}, update Total Episodes in Edit Details first.` : 'Switch Series Status back to Auto (On Going) if more episodes become available.'}</span>
+            </div>
+            ${drama.totalEpisodes ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-extend-total">Change Total Episodes</button>' : ''}
+          </section>
+        `;
+      } else {
+        quickAddHtml = `
+          <section class="quick-add-box" aria-label="Quick add episode link">
+            <div class="quick-add-title">
+              <span>Add Episode Link</span>
+              <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, URL, or &lt;iframe&gt;</span>
+            </div>
+            <form id="quick-add-form" class="quick-add-form" novalidate>
+              <input
+                type="number"
+                id="quick-ep-num"
+                class="input"
+                value="${nextEpNum}"
+                min="1"${maxAttr}
+                step="any"
+                placeholder="Ep #"
+                aria-label="Episode number"
+                required
+              />
+              <input
+                type="text"
+                inputmode="url"
+                id="quick-ep-url"
+                class="input"
+                placeholder="Paste URL or <iframe> embed code..."
+                aria-label="Episode link URL or iframe"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="quick-ep-submit" class="btn btn-primary">Add Episode</button>
+            </form>
+            <p id="quick-add-error" class="quick-add-error" hidden></p>
+          </section>
+        `;
+      }
+    }
+
     appEl.innerHTML = `
       <div class="back-bar">
         <a href="#/" class="back-link">
@@ -1070,7 +1120,7 @@
           <h1 class="drama-hero-title">${escapeHtml(drama.title)}</h1>
           <div class="drama-hero-meta">
             ${drama.year ? `<span>${escapeHtml(drama.year)}</span>` : ''}
-            ${isExternalOnly ? `<span>External · ${escapeHtml(extSite.name)}</span>` : (isMovie ? `<span>Movie · no episode links</span>` : `<span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>`)}
+            ${isExternalOnly ? `<span>External · ${escapeHtml(extSite.name)}</span>` : (isMovie ? `<span>Movie · ${episodes.length} ${episodes.length === 1 ? 'link' : 'links'} saved</span>` : `<span>${episodes.length}${drama.totalEpisodes ? ' / ' + drama.totalEpisodes : ''} episodes saved</span>`)}
             <span class="status-badge ${seriesInfo.inlineClass}">${escapeHtml(seriesInfo.label)}</span>
           </div>
           ${drama.notes ? `<p class="drama-notes">${escapeHtml(drama.notes)}</p>` : ''}
@@ -1094,59 +1144,23 @@
         </div>
       </section>
 
-      ${(isMovie || isExternalOnly) ? '' : (completed ? `
-        <section class="complete-banner" aria-label="Series completed">
-          <div class="complete-banner-text">
-            <span class="complete-banner-title">✓ ${drama.totalEpisodes ? `All ${escapeHtml(drama.totalEpisodes)} of ${escapeHtml(drama.totalEpisodes)} episodes collected` : 'Series marked Complete'}</span>
-            <span class="complete-banner-sub">${drama.totalEpisodes ? `This series is marked Complete. To add Episode ${Number(drama.totalEpisodes) + 1}, update Total Episodes in Edit Details first.` : 'Switch Series Status back to Auto (On Going) if more episodes become available.'}</span>
+      ${quickAddHtml}
+
+      ${isExternalOnly ? '' : (isMovie ? `
+        <section aria-label="Movie links">
+          <div class="episodes-header">
+            <h2>Movie Links (${episodes.length})</h2>
           </div>
-          ${drama.totalEpisodes ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-extend-total">Change Total Episodes</button>' : ''}
+          ${movieLinksListHtml}
         </section>
       ` : `
-        <section class="quick-add-box" aria-label="Quick add episode link">
-          <div class="quick-add-title">
-            <span>Add Episode Link</span>
-            <span id="quick-embed-hint" style="color: var(--color-ink-subtle); font-weight: 500;">Paste Google Drive, Bilibili, YouTube, URL, or &lt;iframe&gt;</span>
-          </div>
-          <form id="quick-add-form" class="quick-add-form" novalidate>
-            <input
-              type="number"
-              id="quick-ep-num"
-              class="input"
-              value="${nextEpNum}"
-              min="1"${maxAttr}
-              step="any"
-              placeholder="Ep #"
-              aria-label="Episode number"
-              required
-            />
-            <input
-              type="text"
-              inputmode="url"
-              id="quick-ep-url"
-              class="input"
-              placeholder="Paste URL or <iframe> embed code..."
-              aria-label="Episode link URL or iframe"
-              autocomplete="off"
-              required
-            />
-            <button type="submit" id="quick-ep-submit" class="btn btn-primary">Add Episode</button>
-          </form>
-          <p id="quick-add-error" class="quick-add-error" hidden></p>
-        </section>
-      `)}
-
-      ${(isMovie || isExternalOnly) ? '' : `
         <section aria-label="Episodes">
           <div class="episodes-header">
             <h2>Episodes (${episodes.length})</h2>
           </div>
           ${episodesHtml}
         </section>
-      `}
-
-      ${isMovie ? '<section class="movie-note-box" aria-label="Movie"><div class="quick-add-title"><span>Movie</span><span style="color: var(--color-ink-subtle); font-weight: 500;">This is a movie — no episode links.</span></div><p class="field-hint">Add sequels as separate entries, e.g. Drive 1, Drive 2, grouped under Drive.</p></section>' : ''}
-      ${isMovie ? movieLinkHtml : ''}
+      `)}
     `;
 
     // Status change — always mutates live drama by ID
@@ -1270,7 +1284,9 @@
         const parsedInput = parseLinkInput(rawUrl);
 
         if (!rawUrl || !parsedInput) {
-          quickError.textContent = 'Please paste a valid episode URL or <iframe> code.';
+          quickError.textContent = isMovie
+            ? 'Please paste a valid movie link URL or <iframe> code.'
+            : 'Please paste a valid episode URL or <iframe> code.';
           quickError.hidden = false;
           quickUrlInput.focus();
           return;
@@ -1279,8 +1295,11 @@
         const liveDrama = findDrama(dramaId);
         if (!liveDrama) return;
 
+        const nextNumAuto = getNextEpisodeNumber(liveDrama);
         const parsedNum = Number(quickNumInput.value);
-        const epNumber = !isNaN(parsedNum) && quickNumInput.value !== '' ? parsedNum : getNextEpisodeNumber(liveDrama);
+        const epNumber = isMovie
+          ? nextNumAuto
+          : (!isNaN(parsedNum) && quickNumInput.value !== '' ? parsedNum : nextNumAuto);
 
         if (liveDrama.totalEpisodes && liveDrama.totalEpisodes > 0) {
           if (epNumber > liveDrama.totalEpisodes) {
@@ -1300,7 +1319,7 @@
         const newEp = {
           id: newEpId,
           number: epNumber,
-          title: 'Episode ' + epNumber,
+          title: (isMovie ? 'Movie Link ' : 'Episode ') + epNumber,
           url: parsedInput.url,
           servers: [
             {
@@ -1325,68 +1344,17 @@
             target.episodes.push(newEp);
             target.updatedAt = new Date().toISOString();
           },
-          `Add ${liveDrama.title} Ep ${epNumber}`,
+          `Add ${liveDrama.title} ${isMovie ? 'Link' : 'Ep'} ${epNumber}`,
           {
             preserveScroll: true,
-            successMessage: `Episode ${epNumber} added & synced`,
+            successMessage: isMovie
+              ? `Movie link ${epNumber} added & synced`
+              : `Episode ${epNumber} added & synced`,
           }
         );
 
         const freshUrlInput = document.getElementById('quick-ep-url');
         if (freshUrlInput) freshUrlInput.focus();
-      });
-    }
-
-    // Movie link quick add (only rendered for movies)
-    const movieLinkForm = document.getElementById('movie-link-form');
-    if (movieLinkForm) {
-      const movieUrlInput = document.getElementById('movie-link-url');
-      const movieErrorEl = document.getElementById('movie-link-error');
-      const movieHint = document.getElementById('movie-link-embed-hint');
-
-      movieUrlInput.addEventListener('input', function () {
-        movieErrorEl.hidden = true;
-        movieErrorEl.textContent = '';
-        const val = movieUrlInput.value.trim();
-        if (!val) {
-          movieHint.textContent = 'Paste Google Drive, Bilibili, YouTube, URL, or <iframe>';
-          movieHint.style.color = 'var(--color-ink-subtle)';
-          return;
-        }
-        const parsed = parseLinkInput(val);
-        if (!parsed) {
-          movieHint.textContent = 'Enter a valid URL or <iframe>';
-          movieHint.style.color = 'var(--color-danger)';
-          return;
-        }
-        const info = EmbedEngine.resolveEmbed(parsed.url, { forceEmbed: parsed.fromIframe });
-        movieHint.textContent = info.embeddable
-          ? `Detected: ${info.provider} (embedded player)`
-          : `Detected: ${info.provider} (raw link page)`;
-        movieHint.style.color = info.embeddable ? 'var(--color-embed)' : 'var(--color-ink-muted)';
-      });
-
-      movieLinkForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const rawUrl = movieUrlInput.value.trim();
-        const parsedInput = parseLinkInput(rawUrl);
-
-        if (!rawUrl || !parsedInput) {
-          movieErrorEl.textContent = 'Please paste a valid URL or <iframe> code.';
-          movieErrorEl.hidden = false;
-          return;
-        }
-
-        applyMutation(
-          function () {
-            const target = findDrama(dramaId);
-            if (!target) return false;
-            target.url = parsedInput.url;
-            target.updatedAt = new Date().toISOString();
-          },
-          'Add movie link to ' + drama.title,
-          { successMessage: 'Movie link added & synced' }
-        );
       });
     }
 
@@ -1424,7 +1392,7 @@
               live.episodes = (live.episodes || []).filter(function (item) { return item.id !== epId; });
               live.updatedAt = new Date().toISOString();
             },
-            `Remove ${dramaTitle} Ep ${epNum}`
+            `Remove ${dramaTitle} ${isMovie ? 'Link' : 'Ep'} ${epNum}`
           );
         }
       });
@@ -1455,6 +1423,8 @@
     }
 
     const ep = episodes[epIndex];
+    const isMovie = drama.type === 'movie';
+    const epWord = isMovie ? 'Link' : 'Ep';
     const prevEp = epIndex > 0 ? episodes[epIndex - 1] : null;
     const nextEp = epIndex < episodes.length - 1 ? episodes[epIndex + 1] : null;
     const servers = getEpisodeServers(ep);
@@ -1526,8 +1496,8 @@
         </a>
 
         <div class="ep-page-nav">
-          ${prevEp ? `<a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(prevEp.id)}" class="btn btn-secondary btn-sm">← Ep ${escapeHtml(prevEp.number)}</a>` : ''}
-          ${nextEp ? `<a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(nextEp.id)}" class="btn btn-secondary btn-sm">Ep ${escapeHtml(nextEp.number)} →</a>` : ''}
+          ${prevEp ? `<a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(prevEp.id)}" class="btn btn-secondary btn-sm">← ${epWord} ${escapeHtml(prevEp.number)}</a>` : ''}
+          ${nextEp ? `<a href="#/drama/${encodeURIComponent(drama.id)}/ep/${encodeURIComponent(nextEp.id)}" class="btn btn-secondary btn-sm">${epWord} ${escapeHtml(nextEp.number)} →</a>` : ''}
         </div>
       </div>
 
@@ -1537,14 +1507,14 @@
           <h1 class="ep-page-heading">${escapeHtml(ep.title)}</h1>
         </div>
         <div class="ep-page-nav">
-          <button type="button" id="btn-ep-watched" class="btn ${ep.watched ? 'btn-primary' : 'btn-secondary'} btn-sm">
+          ${isMovie ? '' : `<button type="button" id="btn-ep-watched" class="btn ${ep.watched ? 'btn-primary' : 'btn-secondary'} btn-sm">
             ${ep.watched ? '✓ Watched' : 'Mark Watched'}
-          </button>
+          </button>`}
           <button type="button" id="btn-ep-edit" class="btn btn-ghost btn-sm">Edit</button>
         </div>
       </div>
 
-      <section class="server-bar" aria-label="Episode servers">
+      <section class="server-bar" aria-label="${isMovie ? 'Movie link sources' : 'Episode servers'}">
         <span class="server-bar-label">Servers</span>
         ${serverTabsHtml}
         <button type="button" id="btn-add-server" class="server-add-btn">+ Add Server</button>
@@ -1552,7 +1522,7 @@
 
       ${playerHtml}
 
-      <section class="raw-link-card" aria-label="Episode source link">
+      <section class="raw-link-card" aria-label="${isMovie ? 'Movie link source link' : 'Episode source link'}">
         <div class="raw-link-head">
           <span class="raw-link-label">${escapeHtml(activeServer.label)} · Raw Link (${escapeHtml(embed.provider)})</span>
           <span class="provider-pill ${embed.embeddable ? 'provider-embed' : 'provider-external'}">
@@ -1625,22 +1595,25 @@
       });
     }
 
-    document.getElementById('btn-ep-watched').addEventListener('click', function () {
-      const live = findEpisode(dramaId, epId);
-      if (!live.ep) return;
-      const nextWatched = !live.ep.watched;
-      const epNum = live.ep.number;
-      const dramaTitle = live.drama.title;
-      applyMutation(
-        function () {
-          const target = findEpisode(dramaId, epId);
-          if (!target.ep) return false;
-          target.ep.watched = nextWatched;
-          target.drama.updatedAt = new Date().toISOString();
-        },
-        `Mark ${dramaTitle} Ep ${epNum} ${nextWatched ? 'watched' : 'unwatched'}`
-      );
-    });
+    const epWatchedBtn = document.getElementById('btn-ep-watched');
+    if (epWatchedBtn) {
+      epWatchedBtn.addEventListener('click', function () {
+        const live = findEpisode(dramaId, epId);
+        if (!live.ep) return;
+        const nextWatched = !live.ep.watched;
+        const epNum = live.ep.number;
+        const dramaTitle = live.drama.title;
+        applyMutation(
+          function () {
+            const target = findEpisode(dramaId, epId);
+            if (!target.ep) return false;
+            target.ep.watched = nextWatched;
+            target.drama.updatedAt = new Date().toISOString();
+          },
+          `Mark ${dramaTitle} Ep ${epNum} ${nextWatched ? 'watched' : 'unwatched'}`
+        );
+      });
+    }
 
     document.getElementById('btn-ep-edit').addEventListener('click', function () {
       openEpisodeModal(dramaId, epId);
@@ -1763,12 +1736,6 @@
         </div>
 
         <div class="field">
-          <label for="f-url">Movie Link (URL) (optional)</label>
-          <input type="text" inputmode="url" id="f-url" class="input" value="${escapeHtml(d.url || '')}" placeholder="https://drive.google.com/... (the movie's own link)" autocomplete="off" />
-          <p class="field-hint" id="f-url-hint">For movies only: the movie's own link. Sequels like &ldquo;Drive 1&rdquo; are separate movie entries.</p>
-        </div>
-
-        <div class="field">
           <label for="f-notes">Short Note (optional)</label>
           <input type="text" id="f-notes" class="input" value="${escapeHtml(d.notes)}" placeholder="Subbed, K-drama..." />
         </div>
@@ -1852,13 +1819,11 @@
 
         const thumbRaw = document.getElementById('f-thumb').value.trim();
         const extRaw = document.getElementById('f-external-url').value.trim();
-        const urlRaw = document.getElementById('f-url').value.trim();
         const payload = {
           title: title,
           type: document.getElementById('f-type').value || 'series',
           thumbnail: thumbRaw ? (safeHttpUrl(thumbRaw) || thumbRaw) : '',
           externalUrl: extRaw ? (safeHttpUrl(extRaw) || '') : '',
-          url: urlRaw ? (safeHttpUrl(urlRaw) || urlRaw) : '',
           status: document.getElementById('f-status').value,
           seriesStatus: document.getElementById('f-type').value === 'movie' ? 'auto' : document.getElementById('f-series-status').value,
           totalEpisodes: (document.getElementById('f-type').value === 'movie' || !document.getElementById('f-total').value) ? null : Number(document.getElementById('f-total').value),
@@ -2024,6 +1989,7 @@
     const found = findEpisode(dramaId, epId);
     if (!found.drama || !found.ep) return;
     const ep = found.ep;
+    const epIsMovie = found.drama.type === 'movie';
     let draftServers = getEpisodeServers(ep).map(function (s) {
       return { id: s.id, label: s.label, url: s.url, forceEmbed: Boolean(s.forceEmbed) };
     });
@@ -2033,13 +1999,13 @@
 
     const html = `
       <div class="modal-header">
-        <h2 id="modal-title">Edit Episode</h2>
+        <h2 id="modal-title">${epIsMovie ? 'Edit Movie Link' : 'Edit Episode'}</h2>
         <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
       </div>
       <form id="ep-form" class="form-stack" novalidate>
         <div class="field-row">
           <div class="field">
-            <label for="ep-num">Episode Number *</label>
+            <label for="ep-num">${epIsMovie ? 'Link Number *' : 'Episode Number *'}</label>
             <input type="number" id="ep-num" class="input" step="any" min="0" required value="${escapeHtml(ep.number)}" />
           </div>
           <div class="field">
@@ -2065,7 +2031,7 @@
 
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Episode</button>
+          <button type="submit" class="btn btn-primary">${epIsMovie ? 'Save Link' : 'Save Episode'}</button>
         </div>
       </form>
     `;
@@ -2171,7 +2137,7 @@
           errEl.hidden = false;
           return;
         }
-        const nextTitle = document.getElementById('ep-title').value.trim() || ('Episode ' + nextNum);
+        const nextTitle = document.getElementById('ep-title').value.trim() || ((epIsMovie ? 'Movie Link ' : 'Episode ') + nextNum);
         const nextNote = document.getElementById('ep-note').value.trim();
         const dramaTitle = found.drama.title;
 
@@ -2187,7 +2153,7 @@
             live.ep.note = nextNote;
             live.drama.updatedAt = new Date().toISOString();
           },
-          `Edit ${dramaTitle} Ep ${nextNum}`
+          `Edit ${dramaTitle} ${epIsMovie ? 'Link' : 'Ep'} ${nextNum}`
         );
       });
     });
