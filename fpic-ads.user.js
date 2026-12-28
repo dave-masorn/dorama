@@ -38,9 +38,7 @@
       clearInterval(configTimer);
       window.pConf.disableDirectAds = true;
       window.pConf.directAdsLink = '#';
-      if (!window.pConf.vastAds || !('schedule' in window.pConf.vastAds)) {
-        window.pConf.vastAds = {};
-      }
+      window.pConf.vastAds = {};
     }
   }, 500);
 
