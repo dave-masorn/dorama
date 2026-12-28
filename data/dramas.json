@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T13:30:04.609Z",
+  "updatedAt": "2026-12-28T13:30:10.047Z",
   "dramas": [
     {
       "id": "the-devil-s-plan",
@@ -15,8 +15,26 @@
       "totalEpisodes": null,
       "notes": "",
       "createdAt": "2026-12-28T13:30:04.603Z",
-      "updatedAt": "2026-12-28T13:30:04.603Z",
-      "episodes": []
+      "updatedAt": "2026-12-28T13:30:10.039Z",
+      "episodes": [
+        {
+          "id": "1",
+          "number": 1,
+          "title": "Episode 1",
+          "url": "https://fpic.cc/embed/uhTtNZDn?autoplay=1",
+          "servers": [
+            {
+              "id": "srv-my7be6ev-ulq2fx",
+              "label": "Server 1",
+              "url": "https://fpic.cc/embed/uhTtNZDn?autoplay=1",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-28T13:30:10.039Z"
+        }
+      ]
     },
     {
       "id": "oppenheimer",
