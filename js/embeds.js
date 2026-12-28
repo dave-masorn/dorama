@@ -292,6 +292,18 @@
       };
     }
 
+    // 7c. FPic embed (fpic.cc/embed/...)
+    if (host === 'fpic.cc' && /\/embed\//i.test(path)) {
+      return {
+        rawUrl: normalizedRaw,
+        provider: 'FPic',
+        embeddable: true,
+        embedType: 'iframe',
+        embedUrl: normalizedRaw,
+        note: 'FPic embed — install the fpic-ads userscript to remove ads.',
+      };
+    }
+
     // 8. Generic embed URLs or explicit <iframe> embeds
     if (forceEmbed || /\/(embed|videoembed|player)\//i.test(path)) {
       return {

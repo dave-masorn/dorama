@@ -1,6 +1,6 @@
 /* sw.js — Offline-capable, update-friendly Service Worker for DoRaMa432 */
 
-const CACHE_NAME = 'dorama432-v20261220-4';
+const CACHE_NAME = 'dorama432-v20261228-1';
 
 const APP_SHELL_URLS = [
   './',
@@ -18,6 +18,7 @@ const APP_SHELL_URLS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/banner-1280x720.png',
+  './fpic-ads.user.js',
 ];
 
 self.addEventListener('install', function (event) {

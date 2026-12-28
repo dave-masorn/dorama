@@ -10,7 +10,23 @@ A minimalist, dark-cinema personal watchlist for saving drama/series episode lin
   - **Raw Link (URL)** always visible and clickable to open in a new tab, plus one-click Copy URL and Prev/Next episode navigation.
 - **Movies & Sequels**: Add a drama as a **Movie**. Sequels like `Drive 1`, `Drive 2` are added as separate movie entries and grouped under `Drive` in the library. Movie links are added with the same quick-add form as episodes (**Add Movie Link**) and show up as a list of **Movie Links** you can open, edit, and delete (each link opens the same player page as an episode).
 - **Smart TV Friendly**: Zero login needed on the TV, high-contrast dark theme, and clear focus rings for remote/keyboard navigation.
+- **FPic Embeds**: Paste an fpic embed iframe snippet (e.g. `<iframe src="https://fpic.cc/embed/TOKEN?autoplay=1" ...></iframe>`) on an episode/movie link and it plays in the built-in player. The bundled `fpic-ads.user.js` userscript removes the fpic embed's built-in ads (no URL parameter exists for that).
 - **GitHub Pages + Direct JSON Sync**: Pure HTML/CSS/JS with no build step. Connect a repo-scoped GitHub Personal Access Token on your phone/laptop to commit changes directly to `data/dramas.json`.
+
+## FPic Embeds (no ads)
+
+The fpic embed (`https://fpic.cc/embed/...`) builds its config from a server-side token, so there is **no URL query parameter** that turns the ads off. To remove the ads, install the userscript `fpic-ads.user.js` (it patches `window.pConf` in the embed's own context and hides the ad DOM):
+
+- **Tampermonkey / Violentmonkey**: create a new script and paste the contents of `fpic-ads.user.js` (or install it from a userscript manager extension, since the file is in this repo). It auto-installs on `https://fpic.cc/embed/*`.
+- **Alternative**: on the fpic embed page, click the embed's built-in **×** (`#closeAds`) button if an ad appears.
+
+To use an fpic embed on an episode/movie page: paste the iframe snippet, e.g.
+
+```html
+<iframe src="https://fpic.cc/embed/WeFFmsCZ?autoplay=1" class="aspect-video w-full" allowfullscreen="" allow="autoplay; encrypted-media; picture-in-picture;"></iframe>
+```
+
+The link is recognized as an fpic embed and plays in the page's built-in iframe player.
 
 ## Setup on GitHub Pages
 
