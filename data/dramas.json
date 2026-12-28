@@ -1,58 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T13:32:07.386Z",
+  "updatedAt": "2026-12-28T13:33:15.774Z",
   "dramas": [
-    {
-      "id": "the-devil-s-plan",
-      "title": "The Devil’s Plan",
-      "status": "watching",
-      "type": "series",
-      "seriesStatus": "auto",
-      "thumbnail": "https://upde.cc/storage/title-posters/f2bd540a-9757-4dd2-a29b-d0ad81ad72ac.webp",
-      "externalUrl": "",
-      "url": "",
-      "year": "",
-      "totalEpisodes": null,
-      "notes": "",
-      "createdAt": "2026-12-28T13:30:04.603Z",
-      "updatedAt": "2026-12-28T13:32:07.379Z",
-      "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Episode 1",
-          "url": "https://fpic.cc/embed/uhTtNZDn?autoplay=1",
-          "servers": [
-            {
-              "id": "srv-my7be6ev-ulq2fx",
-              "label": "Server 1",
-              "url": "https://fpic.cc/embed/uhTtNZDn?autoplay=1",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-28T13:30:10.039Z"
-        },
-        {
-          "id": "2",
-          "number": 2,
-          "title": "Episode 2",
-          "url": "https://fpic.cc/embed/WeFFmsCZ?autoplay=1",
-          "servers": [
-            {
-              "id": "srv-my7bgoyb-ja5d29",
-              "label": "Server 1",
-              "url": "https://fpic.cc/embed/WeFFmsCZ?autoplay=1",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-28T13:32:07.379Z"
-        }
-      ]
-    },
     {
       "id": "oppenheimer",
       "title": "Oppenheimer",
