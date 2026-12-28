@@ -1,6 +1,6 @@
 /* sw.js — Offline-capable, update-friendly Service Worker for DoRaMa432 */
 
-const CACHE_NAME = 'dorama432-v20261228-1';
+const CACHE_NAME = 'dorama432-v20261228-2';
 
 const APP_SHELL_URLS = [
   './',
@@ -36,7 +36,7 @@ self.addEventListener('activate', function (event) {
     caches.keys().then(function (keys) {
       return Promise.all(
         keys.map(function (key) {
-          if (key !== CACHE_NAME && key.startsWith('dorama432-')) {
+          if (key !== CACHE_NAME) {
             return caches.delete(key);
           }
           return Promise.resolve();
