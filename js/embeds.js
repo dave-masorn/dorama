@@ -300,7 +300,7 @@
         embeddable: true,
         embedType: 'iframe',
         embedUrl: normalizedRaw,
-        note: 'FPic embed — install the fpic-ads userscript to remove ads.',
+        note: 'FPic embed.',
       };
     }
 
