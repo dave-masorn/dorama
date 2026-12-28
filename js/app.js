@@ -9,6 +9,9 @@
 (function () {
   'use strict';
 
+  // Bump this whenever sw.js changes, so the SW registration URL bypasses CDN cache.
+  const SW_VERSION = 'v20261228-2';
+
   const appEl = document.getElementById('app');
   const footerEl = document.getElementById('site-footer');
   const modalBackdrop = document.getElementById('modal-backdrop');
@@ -2699,7 +2702,7 @@
   function setupPwa() {
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+        navigator.serviceWorker.register('./sw.js?v=' + SW_VERSION, { scope: './' }).catch(function () {
           // ignore registration failures on unsupported environments
         });
       });
