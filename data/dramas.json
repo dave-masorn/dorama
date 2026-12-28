@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T14:54:42.619Z",
+  "updatedAt": "2026-12-28T15:25:35.564Z",
   "dramas": [
     {
       "id": "the-devil-s-plan-ss-1",
@@ -15,26 +15,8 @@
       "totalEpisodes": null,
       "notes": "K-Series",
       "createdAt": "2026-12-28T13:34:25.717Z",
-      "updatedAt": "2026-12-28T14:54:42.611Z",
-      "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Episode 1",
-          "url": "https://fpic.cc/embed/uhTtNZDn?autoplay=1",
-          "servers": [
-            {
-              "id": "srv-my7eewfn-lpbngk",
-              "label": "Server 1",
-              "url": "https://fpic.cc/embed/uhTtNZDn?autoplay=1",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-28T14:54:42.611Z"
-        }
-      ]
+      "updatedAt": "2026-12-28T15:25:35.553Z",
+      "episodes": []
     },
     {
       "id": "oppenheimer",
