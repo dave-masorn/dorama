@@ -15,9 +15,9 @@ A minimalist, dark-cinema personal watchlist for saving drama/series episode lin
 
 ## FPic Embeds (no ads)
 
-The fpic embed (`https://fpic.cc/embed/...`) builds its config from a server-side token, so there is **no URL query parameter** that turns the ads off. To remove the ads, install the userscript `fpic-ads.user.js` (it patches `window.pConf` in the embed's own context and hides the ad DOM):
+The fpic embed (`https://fpic.cc/embed/...`) builds its config from a server-side token, so there is **no URL query parameter** that turns the ads off. To remove the ads, install the userscript `fpic-ads.user.js`. It runs at `document-start`, intercepts the `window.pConf = {...}` assignment (the config arrives via XHR and is consumed immediately), strips the ad keys (`showIframeAds`, `visitAdsOnplay`, `vastAds` schedule), sets `disableDirectAds = true`, `directAdsLink = '#'`, and `vastAds = {}` (an empty object — the embed's own code requires `vastAds` to be an object), and hides the ad DOM (`#directAds` / `#iframeAds`).
 
-- **Tampermonkey / Violentmonkey**: create a new script and paste the contents of `fpic-ads.user.js` (or install it from a userscript manager extension, since the file is in this repo). It auto-installs on `https://fpic.cc/embed/*`.
+- **Tampermonkey / Violentmonkey**: create a new script and paste the contents of `fpic-ads.user.js` (or install it from a userscript manager extension, since the file is in this repo). It auto-installs on `https://fpic.cc/embed/*` and runs at `document-start`.
 - **Alternative**: on the fpic embed page, click the embed's built-in **×** (`#closeAds`) button if an ad appears.
 
 To use an fpic embed on an episode/movie page: paste the iframe snippet, e.g.
