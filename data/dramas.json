@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T13:33:15.774Z",
+  "updatedAt": "2026-12-28T13:34:25.719Z",
   "dramas": [
+    {
+      "id": "the-devil-s-plan-ss-1",
+      "title": "The Devil’s Plan (SS 1)",
+      "status": "watching",
+      "type": "series",
+      "seriesStatus": "auto",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtb9KX1FhRcbMG6e3ppU5WSTeljPXWPBvQVTUhRNcAzE5FrJH7lQqlwmIx&s=10",
+      "externalUrl": "",
+      "url": "",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "K-Series",
+      "createdAt": "2026-12-28T13:34:25.717Z",
+      "updatedAt": "2026-12-28T13:34:25.717Z",
+      "episodes": []
+    },
     {
       "id": "oppenheimer",
       "title": "Oppenheimer",
