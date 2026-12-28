@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T13:30:57.797Z",
+  "updatedAt": "2026-12-28T13:32:07.386Z",
   "dramas": [
     {
       "id": "the-devil-s-plan",
@@ -15,7 +15,7 @@
       "totalEpisodes": null,
       "notes": "",
       "createdAt": "2026-12-28T13:30:04.603Z",
-      "updatedAt": "2026-12-28T13:30:57.794Z",
+      "updatedAt": "2026-12-28T13:32:07.379Z",
       "episodes": [
         {
           "id": "1",
@@ -33,6 +33,23 @@
           "note": "",
           "watched": false,
           "addedAt": "2026-12-28T13:30:10.039Z"
+        },
+        {
+          "id": "2",
+          "number": 2,
+          "title": "Episode 2",
+          "url": "https://fpic.cc/embed/WeFFmsCZ?autoplay=1",
+          "servers": [
+            {
+              "id": "srv-my7bgoyb-ja5d29",
+              "label": "Server 1",
+              "url": "https://fpic.cc/embed/WeFFmsCZ?autoplay=1",
+              "forceEmbed": true
+            }
+          ],
+          "note": "",
+          "watched": false,
+          "addedAt": "2026-12-28T13:32:07.379Z"
         }
       ]
     },
