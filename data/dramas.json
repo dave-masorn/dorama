@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T13:30:10.047Z",
+  "updatedAt": "2026-12-28T13:30:57.797Z",
   "dramas": [
     {
       "id": "the-devil-s-plan",
@@ -8,14 +8,14 @@
       "status": "watching",
       "type": "series",
       "seriesStatus": "auto",
-      "thumbnail": "",
+      "thumbnail": "https://upde.cc/storage/title-posters/f2bd540a-9757-4dd2-a29b-d0ad81ad72ac.webp",
       "externalUrl": "",
       "url": "",
       "year": "",
       "totalEpisodes": null,
       "notes": "",
       "createdAt": "2026-12-28T13:30:04.603Z",
-      "updatedAt": "2026-12-28T13:30:10.039Z",
+      "updatedAt": "2026-12-28T13:30:57.794Z",
       "episodes": [
         {
           "id": "1",
