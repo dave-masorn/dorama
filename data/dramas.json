@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T18:15:22.844Z",
+  "updatedAt": "2026-12-28T13:30:04.609Z",
   "dramas": [
+    {
+      "id": "the-devil-s-plan",
+      "title": "The Devil’s Plan",
+      "status": "watching",
+      "type": "series",
+      "seriesStatus": "auto",
+      "thumbnail": "",
+      "externalUrl": "",
+      "url": "",
+      "year": "",
+      "totalEpisodes": null,
+      "notes": "",
+      "createdAt": "2026-12-28T13:30:04.603Z",
+      "updatedAt": "2026-12-28T13:30:04.603Z",
+      "episodes": []
+    },
     {
       "id": "oppenheimer",
       "title": "Oppenheimer",
