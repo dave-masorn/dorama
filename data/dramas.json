@@ -1,41 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T13:40:02.615Z",
+  "updatedAt": "2026-12-30T13:40:11.228Z",
   "dramas": [
-    {
-      "id": "oppenheimer",
-      "title": "Oppenheimer",
-      "status": "watching",
-      "type": "movie",
-      "seriesStatus": "auto",
-      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS792nYmL0GWasTeCmHaPoS78z1RhlQ5vfHqsbjbhEwn1TU4QrDjv5Nh5A&s=10",
-      "externalUrl": "",
-      "url": "",
-      "year": "2023",
-      "totalEpisodes": null,
-      "notes": "Movies",
-      "createdAt": "2026-12-19T16:49:09.281Z",
-      "updatedAt": "2026-12-19T18:15:22.838Z",
-      "episodes": [
-        {
-          "id": "1",
-          "number": 1,
-          "title": "Movie Link 1",
-          "url": "https://xn--72czbs0gd7b9c.com/play.php?vid=M13439",
-          "servers": [
-            {
-              "id": "srv-mxuqlewx-8jfm85",
-              "label": "Thai Dub",
-              "url": "https://xn--72czbs0gd7b9c.com/play.php?vid=M13439",
-              "forceEmbed": true
-            }
-          ],
-          "note": "",
-          "watched": false,
-          "addedAt": "2026-12-19T18:12:28.474Z"
-        }
-      ]
-    },
     {
       "id": "the-mentalist-ss-2",
       "title": "The Mentalist (SS 2)",
